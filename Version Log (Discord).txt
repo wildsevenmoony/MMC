@@ -1,5 +1,5 @@
 # **Moony's Magnificent Computers** - Update DD.MM.YYYY
--# Version 0.1.2.0
+-# Version 0.1.3.0
 ## Added
 - Optional hacking flow with the MMC Intrusion Tool, timed ACE progress and a word-likeness puzzle for desktop account login screens and mobile lock screens.
 - Mobile device system with smartphone, tablet and rugged tablet items
@@ -43,6 +43,8 @@
 - Inbox and Outbox now expose New Mail and Address Book buttons directly.
 - Received mail attachments are added to the recipient's file browser.
 - Audio file entries now preserve their configured playback sound source class when seeded through modules or sent as attachments.
+- Add Mail modules mirror configured sender, recipient and CC addresses across matching desktop users and mobile profiles.
+- Add Mail module address mirroring no longer duplicates seeded mail when desktop users and mobile profiles share an address.
 - Files app now shows file buttons in the content area while the navigator pane only switches file categories.
 - Mobile media controls now hide under open mobile panes so their arrows cannot overlap the pane.
 
@@ -61,4 +63,4 @@
 ## Removed
 - Nothing
 ## Changed
-- Nothing
+- Computer, layout, file, mail and desktop module attribute dialogs now use clearer subcategory sections

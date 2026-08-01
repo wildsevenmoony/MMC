@@ -285,18 +285,75 @@ if (_mode isEqualTo "compose") exitWith {
 	if (_display getVariable [QGVAR(isMobileDisplay), false]) then {
 		[_display] call FUNC(applyMobileDisplayLayout);
 	} else {
-		private _buttonW = 0.104;
-		private _buttonGap = 0.008;
-		private _buttonY = safeZoneY + 0.153;
-		private _cancelX = safeZoneX + safeZoneW - 0.2;
-		private _sendX = _cancelX - _buttonGap - _buttonW;
-		private _addressBookX = _sendX - _buttonGap - _buttonW;
-		private _filesX = _addressBookX - _buttonGap - _buttonW;
-		(_display displayCtrl IDC_MMC_MAIL_REPLY) ctrlSetPosition [_filesX, _buttonY, _buttonW, 0.036];
-		(_display displayCtrl IDC_MMC_MAIL_FORWARD) ctrlSetPosition [_addressBookX, _buttonY, _buttonW, 0.036];
-		(_display displayCtrl IDC_MMC_MAIL_SEND) ctrlSetPosition [_sendX, _buttonY, _buttonW, 0.036];
-		(_display displayCtrl IDC_MMC_MAIL_CANCEL) ctrlSetPosition [_cancelX, _buttonY, _buttonW, 0.036];
-		{(_display displayCtrl _x) ctrlCommit 0} forEach [IDC_MMC_MAIL_REPLY, IDC_MMC_MAIL_FORWARD, IDC_MMC_MAIL_SEND, IDC_MMC_MAIL_CANCEL];
+		private _innerX = safeZoneX + 0.445;
+		private _innerY = safeZoneY + 0.153;
+		private _innerW = safeZoneW - 0.64;
+		private _innerBottom = safeZoneY + safeZoneH - 0.19;
+		private _labelW = 0.11;
+		private _fieldX = _innerX + _labelW + 0.012;
+		private _fieldW = (_innerW - _labelW - 0.012) max 0.1;
+		private _rowH = 0.036;
+		private _labelH = 0.032;
+		private _rowGap = 0.008;
+		private _buttonGap = 0.007;
+		private _buttonW = (((_innerW - (_buttonGap * 3)) / 4) min 0.128) max 0.082;
+		private _buttonTotalW = (_buttonW * 4) + (_buttonGap * 3);
+		private _buttonX = _innerX + _innerW - _buttonTotalW;
+		private _buttonY = _innerY;
+		private _headerW = (_buttonX - _innerX - _buttonGap) max 0.12;
+
+		(_display displayCtrl IDC_MMC_MAIL_HEADER) ctrlSetPosition [_innerX, _innerY, _headerW, _rowH];
+		(_display displayCtrl IDC_MMC_MAIL_REPLY) ctrlSetPosition [_buttonX, _buttonY, _buttonW, _rowH];
+		(_display displayCtrl IDC_MMC_MAIL_FORWARD) ctrlSetPosition [_buttonX + _buttonW + _buttonGap, _buttonY, _buttonW, _rowH];
+		(_display displayCtrl IDC_MMC_MAIL_SEND) ctrlSetPosition [_buttonX + ((_buttonW + _buttonGap) * 2), _buttonY, _buttonW, _rowH];
+		(_display displayCtrl IDC_MMC_MAIL_CANCEL) ctrlSetPosition [_buttonX + ((_buttonW + _buttonGap) * 3), _buttonY, _buttonW, _rowH];
+
+		private _y = _innerY + _rowH + 0.018;
+		(_display displayCtrl IDC_MMC_MAIL_RECIPIENT_LABEL) ctrlSetPosition [_innerX, _y, _labelW, _labelH];
+		(_display displayCtrl IDC_MMC_MAIL_RECIPIENT) ctrlSetPosition [_fieldX, _y, _fieldW, _rowH];
+		_y = _y + _rowH + _rowGap;
+		(_display displayCtrl IDC_MMC_MAIL_CC_LABEL) ctrlSetPosition [_innerX, _y, _labelW, _labelH];
+		(_display displayCtrl IDC_MMC_MAIL_CC) ctrlSetPosition [_fieldX, _y, _fieldW, _rowH];
+		_y = _y + _rowH + _rowGap;
+		(_display displayCtrl IDC_MMC_MAIL_SUBJECT_LABEL) ctrlSetPosition [_innerX, _y, _labelW, _labelH];
+		(_display displayCtrl IDC_MMC_MAIL_SUBJECT) ctrlSetPosition [_fieldX, _y, _fieldW, _rowH];
+		_y = _y + _rowH + 0.012;
+		(_display displayCtrl IDC_MMC_MAIL_BODY_LABEL) ctrlSetPosition [_innerX, _y, _labelW, _labelH];
+		(_display displayCtrl IDC_MMC_MAIL_BODY_HINT) ctrlSetPosition [_innerX + _innerW - 0.225, _y, 0.225, _labelH];
+		_y = _y + _labelH + 0.006;
+
+		private _attachmentDescY = _innerBottom - _rowH;
+		private _attachmentY = _attachmentDescY - _rowGap - _rowH;
+		private _bodyH = (_attachmentY - _y - 0.014) max 0.12;
+		(_display displayCtrl IDC_MMC_MAIL_BODY_GROUP) ctrlSetPosition [_innerX, _y, _innerW, _bodyH];
+		(_display displayCtrl IDC_MMC_MAIL_ATTACHMENT_LABEL) ctrlSetPosition [_innerX, _attachmentY, _labelW, _labelH];
+		(_display displayCtrl IDC_MMC_MAIL_ATTACHMENT) ctrlSetPosition [_fieldX, _attachmentY, _fieldW, _rowH];
+		(_display displayCtrl IDC_MMC_MAIL_ATTACHMENT_DESC_LABEL) ctrlSetPosition [_innerX, _attachmentDescY, _labelW, _labelH];
+		(_display displayCtrl IDC_MMC_MAIL_ATTACHMENT_DESC) ctrlSetPosition [_fieldX, _attachmentDescY, _fieldW, _rowH];
+		(_display displayCtrl IDC_MMC_MAIL_ERROR) ctrlSetPosition [_innerX, _innerBottom + 0.006, _innerW, 0.03];
+
+		{(_display displayCtrl _x) ctrlCommit 0} forEach [
+			IDC_MMC_MAIL_HEADER,
+			IDC_MMC_MAIL_REPLY,
+			IDC_MMC_MAIL_FORWARD,
+			IDC_MMC_MAIL_SEND,
+			IDC_MMC_MAIL_CANCEL,
+			IDC_MMC_MAIL_RECIPIENT_LABEL,
+			IDC_MMC_MAIL_RECIPIENT,
+			IDC_MMC_MAIL_CC_LABEL,
+			IDC_MMC_MAIL_CC,
+			IDC_MMC_MAIL_SUBJECT_LABEL,
+			IDC_MMC_MAIL_SUBJECT,
+			IDC_MMC_MAIL_BODY_LABEL,
+			IDC_MMC_MAIL_BODY_HINT,
+			IDC_MMC_MAIL_BODY_GROUP,
+			IDC_MMC_MAIL_ATTACHMENT_LABEL,
+			IDC_MMC_MAIL_ATTACHMENT,
+			IDC_MMC_MAIL_ATTACHMENT_DESC_LABEL,
+			IDC_MMC_MAIL_ATTACHMENT_DESC,
+			IDC_MMC_MAIL_ERROR
+		];
+		call FUNC(resizeMailBody);
 	};
 };
 
@@ -384,7 +441,7 @@ if (_mode isEqualTo "attachments") exitWith {
 	if (_display getVariable [QGVAR(isMobileDisplay), false]) then {
 		[_display] call FUNC(applyMobileDisplayLayout);
 	} else {
-		private _buttonW = 0.104;
+		private _buttonW = 0.12;
 		private _buttonGap = 0.008;
 		private _buttonY = safeZoneY + 0.153;
 		private _doneX = safeZoneX + safeZoneW - 0.2;
@@ -514,7 +571,7 @@ if (_mode isEqualTo "read") exitWith {
 	(_display displayCtrl IDC_MMC_MAIL_SEND) ctrlSetTooltip "Save this mail contact to your address book.";
 	(_display displayCtrl IDC_MMC_MAIL_SEND) ctrlSetEventHandler ["ButtonClick", "call MMC_fnc_mailAddressBookSaveSelectedMail"];
 	if !(_display getVariable [QGVAR(isMobileDisplay), false]) then {
-		private _buttonW = 0.124;
+		private _buttonW = 0.142;
 		private _buttonGap = 0.008;
 		private _buttonY = 0.176;
 		private _saveX = 0.746;
@@ -612,7 +669,7 @@ _header ctrlSetText (["Inbox", "Outbox"] select (_folder isEqualTo "outbox"));
 	['addressbook'] call MMC_fnc_renderMail;
 "];
 if !(_display getVariable [QGVAR(isMobileDisplay), false]) then {
-	private _buttonW = 0.124;
+	private _buttonW = 0.142;
 	private _buttonGap = 0.008;
 	private _buttonY = safeZoneY + 0.153;
 	private _rightArrowX = safeZoneX + safeZoneW - 0.215;

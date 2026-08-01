@@ -1,5 +1,5 @@
 [h1][b]Moony's Magnificent Computers[/b] - Update DD.MM.YYYY[/h1]
-Version: 0.1.2.0
+Version: 0.1.3.0
 
 [h2]Added[/h2]
 [list]
@@ -51,6 +51,8 @@ Version: 0.1.2.0
 [*] Inbox and Outbox now expose New Mail and Address Book buttons directly.
 [*] Received mail attachments are added to the recipient's file browser.
 [*] Audio file entries now preserve their configured playback sound source class when seeded through modules or sent as attachments.
+[*] Add Mail modules mirror configured sender, recipient and CC addresses across matching desktop users and mobile profiles.
+[*] Add Mail module address mirroring no longer duplicates seeded mail when desktop users and mobile profiles share an address.
 [*] Files app now shows file buttons in the content area while the navigator pane only switches file categories.
 [*] Mobile media controls now hide under open mobile panes so their arrows cannot overlap the pane.
 [/list]
@@ -78,5 +80,5 @@ Version: 1.0.0.0
 
 [h2]Changed[/h2]
 [list]
-[*] Nothing
+[*] Computer, layout, file, mail and desktop module attribute dialogs now use clearer subcategory sections
 [/list]

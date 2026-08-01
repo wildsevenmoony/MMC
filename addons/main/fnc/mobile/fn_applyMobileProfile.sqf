@@ -224,7 +224,9 @@ if (_applySeedContent) then {
 			_mail getOrDefault ["attachmentDescription", ""],
 			_mail getOrDefault ["recipientRead", false],
 			_mail getOrDefault ["senderRead", true],
-			_mail getOrDefault ["ccRead", false]
+			_mail getOrDefault ["ccRead", false],
+			_mail getOrDefault ["sourceModule", ""],
+			false
 		] call FUNC(seedMail);
 		_mailsSeeded = _mailsSeeded + 1;
 	} forEach (_profile getOrDefault ["mails", _profile getOrDefault ["mail", []]]);

@@ -1,5 +1,5 @@
-# **Moony's Magnificent Computers** - Update DD.MM.YYYY
--# Version 0.1.2.0
+# **Moony's Magnificent Computers** - Update 04.07.2026
+-# Version 0.1.3.0
 ## Added
 - Nothing
 ## Fixed
@@ -7,10 +7,13 @@
 - Intrusion reports now retry inventory mobile device preparation before falling back to the diary
 - Desktop credential hacks now record intrusion reports, including accounts with no password
 - Files app category and detail screens now keep the media player visible and usable
+- Add Mail modules now mirror seeded mail to matching sender, recipient and CC accounts across desktop users and mobile profiles
+- Add Mail module address mirroring no longer duplicates seeded mail when desktop users and mobile profiles share an address
+- Desktop Send Mail composer controls are anchored back inside the content box
 ## Removed
 - Nothing
 ## Changed
-- Nothing
+- Computer, layout, file, mail and desktop module attribute dialogs now use clearer subcategory sections
 
 ---
 

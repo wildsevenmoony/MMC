@@ -246,6 +246,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(registerComputerGeneralCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Computer";
+				description = "";
+			};
+
 			class GVAR(poweredOn): Checkbox {
 				property = QGVAR(poweredOn);
 				displayName = "Starts Powered On";
@@ -278,6 +285,13 @@ class CfgVehicles {
 				typeName = "STRING";
 				defaultValue = "'MMC Workstation'";
 				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(registerComputerAppsCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Apps";
+				description = "";
 			};
 
 			class GVAR(appFilesEnabled): Checkbox {
@@ -1010,6 +1024,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(customLayoutPresetCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Preset";
+				description = "";
+			};
+
 			class GVAR(customLayoutPreset): Combo {
 				property = QGVAR(customLayoutPreset);
 				displayName = "Preset";
@@ -1024,6 +1045,13 @@ class CfgVehicles {
 					class CSAT {name = "CSAT"; value = "csat";};
 					class AAF {name = "AAF"; value = "aaf";};
 				};
+			};
+
+			class GVAR(customLayoutScreenApplicationCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Screen Application";
+				description = "";
 			};
 
 			class GVAR(customLayoutApplyScreenTextures): Checkbox {
@@ -1042,6 +1070,13 @@ class CfgVehicles {
 				typeName = "STRING";
 				defaultValue = "''";
 				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(customLayoutColorsCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Colors";
+				description = "";
 			};
 
 			class GVAR(customLayoutUseCustomColors): Checkbox {
@@ -1125,6 +1160,13 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
+			class GVAR(customLayoutDesktopCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Desktop Background";
+				description = "";
+			};
+
 			class GVAR(customLayoutBackground): Edit {
 				property = QGVAR(customLayoutBackground);
 				displayName = "Custom Desktop Picture";
@@ -1132,6 +1174,13 @@ class CfgVehicles {
 				typeName = "STRING";
 				defaultValue = "''";
 				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(customLayoutScreenTexturesCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "In-World Screen Textures";
+				description = "";
 			};
 
 			class GVAR(customLayoutScreen1x1Login): Edit {
@@ -1236,6 +1285,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(textFileCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Text File";
+				description = "";
+			};
+
 			class GVAR(fileName): Edit {
 				property = QGVAR(fileName);
 				displayName = "File Name";
@@ -1284,6 +1340,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(pictureFileCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Picture";
+				description = "";
+			};
+
 			class GVAR(fileName): Edit {
 				property = QGVAR(fileName);
 				displayName = "Picture Name";
@@ -1340,6 +1403,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(audioFileCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Audio";
+				description = "";
+			};
+
 			class GVAR(fileName): Edit {
 				property = QGVAR(fileName);
 				displayName = "Audio Name";
@@ -1396,6 +1466,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(mailDeliveryCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Delivery";
+				description = "";
+			};
+
 			class GVAR(mailDirection): Combo {
 				property = QGVAR(mailDirection);
 				displayName = "Mailbox";
@@ -1446,6 +1523,13 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
+			class GVAR(mailReadStateCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Read State";
+				description = "";
+			};
+
 			class GVAR(mailRecipientRead): Checkbox {
 				property = QGVAR(mailRecipientRead);
 				displayName = "Recipient Read";
@@ -1473,6 +1557,13 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
+			class GVAR(mailContentCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Content";
+				description = "";
+			};
+
 			class GVAR(mailSubject): Edit {
 				property = QGVAR(mailSubject);
 				displayName = "Subject";
@@ -1489,6 +1580,13 @@ class CfgVehicles {
 				control = "EditMulti5";
 				defaultValue = "'Mail body goes here.'";
 				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mailAttachmentCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Attachment";
+				description = "";
 			};
 
 			class GVAR(mailAttachment): Edit {
@@ -1539,6 +1637,13 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
+			class GVAR(desktopContentCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Desktop Content";
+				description = "";
+			};
+
 			class GVAR(desktopTitle): Edit {
 				property = QGVAR(desktopTitle);
 				displayName = "Desktop Title";

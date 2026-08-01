@@ -20,7 +20,9 @@ params [
 	["_attachmentDescription", "", [""]],
 	["_recipientRead", false, [false]],
 	["_senderRead", true, [false]],
-	["_ccRead", false, [false]]
+	["_ccRead", false, [false]],
+	["_sourceId", "", [""]],
+	["_mirrorAddresses", true, [true]]
 ];
 
 if (isNull _object || {_username isEqualTo ""}) exitWith {false};
@@ -92,6 +94,9 @@ private _mail = createHashMapFromArray [
 	["attachmentDescription", _attachmentDescriptionNormalized],
 	["read", _direction isEqualTo "outbox"]
 ];
+if (_sourceId isNotEqualTo "") then {
+	_mail set ["sourceModule", _sourceId];
+};
 
 private _splitAddresses = {
 	params [["_addresses", "", [""]]];
@@ -129,18 +134,62 @@ private _addAttachment = {
 	_user
 };
 
+if (!_mirrorAddresses) exitWith {
+	private _user = _selectedUser;
+	private _mailbox = ["mail", "outbox"] select (_direction isEqualTo "outbox");
+	private _directMail = +_mail;
+	_directMail set ["read", [_recipientRead, _senderRead] select (_direction isEqualTo "outbox")];
+	private _mails = _user getOrDefault [_mailbox, []];
+	if (_sourceId isNotEqualTo "") then {
+		_mails = _mails select {!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceId}};
+	};
+	_mails pushBack _directMail;
+	_user set [_mailbox, _mails];
+	if (_direction isEqualTo "inbox") then {
+		_user = [_user] call _addAttachment;
+	};
+	_users set [_selectedIndex, _user];
+	_data set ["users", _users];
+	_object setVariable [QGVAR(data), _data, true];
+	["Mail", "Seeded direct mail", createHashMapFromArray [
+		["object", _object],
+		["username", _username],
+		["direction", _direction],
+		["from", _from],
+		["to", _to],
+		["cc", _cc],
+		["subject", _subject],
+		["sourceId", _sourceId]
+	]] call FUNC(debugLog);
+	true
+};
+
 private _changed = false;
 {
 	private _user = _x;
 	private _email = toLowerANSI (_user getOrDefault ["email", ""]);
+	private _aliases = _user getOrDefault ["emailAliases", []];
+	if !(_aliases isEqualType []) then {
+		_aliases = [];
+	};
+	private _addresses = [];
+	{
+		private _address = toLowerANSI ([_x] call CBA_fnc_trim);
+		if (_address isNotEqualTo "") then {
+			_addresses pushBackUnique _address;
+		};
+	} forEach ([_email] + _aliases);
 	private _isSelected = _forEachIndex isEqualTo _selectedIndex;
-	private _isPrimaryRecipient = (_isSelected && {_direction isEqualTo "inbox"}) || {_email isEqualTo _primaryRecipientAddress};
-	private _isCcRecipient = _email in _ccAddresses;
+	private _isPrimaryRecipient = (_isSelected && {_direction isEqualTo "inbox"}) || {_primaryRecipientAddress in _addresses};
+	private _isCcRecipient = _addresses findIf {_x in _ccAddresses} >= 0;
 
 	if (_isPrimaryRecipient || _isCcRecipient) then {
 		private _inboxMail = +_mail;
 		_inboxMail set ["read", [_recipientRead, _ccRead] select (!_isPrimaryRecipient && _isCcRecipient)];
 		private _inbox = _user getOrDefault ["mail", []];
+		if (_sourceId isNotEqualTo "") then {
+			_inbox = _inbox select {!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceId}};
+		};
 		_inbox pushBack _inboxMail;
 		_user set ["mail", _inbox];
 		_user = [_user] call _addAttachment;
@@ -148,10 +197,13 @@ private _changed = false;
 		_changed = true;
 	};
 
-	if ((_isSelected && {_direction isEqualTo "outbox"}) || {_email isEqualTo _senderAddress}) then {
+	if ((_isSelected && {_direction isEqualTo "outbox"}) || {_senderAddress in _addresses}) then {
 		private _outboxMail = +_mail;
 		_outboxMail set ["read", _senderRead];
 		private _outbox = _user getOrDefault ["outbox", []];
+		if (_sourceId isNotEqualTo "") then {
+			_outbox = _outbox select {!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceId}};
+		};
 		_outbox pushBack _outboxMail;
 		_user set ["outbox", _outbox];
 		_users set [_forEachIndex, _user];
