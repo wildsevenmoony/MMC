@@ -1,4 +1,4 @@
-[h1][b]Moony's Magnificent Computers[/b] - Update 04.07.2026[/h1]
+[h1][b]Moony's Magnificent Computers[/b] - Update 20.08.2026[/h1]
 Version: 0.1.3.0
 
 [h2]Added[/h2]
