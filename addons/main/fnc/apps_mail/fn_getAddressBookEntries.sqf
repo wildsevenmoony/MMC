@@ -54,6 +54,21 @@ if (_ownSideText isEqualTo "" && {!isNull player}) then {
 private _ownSide = [_ownSideText] call _toSide;
 private _includeFriendly = missionNamespace getVariable [QGVAR(mailAddressBookIncludeFriendlySides), true];
 private _excludeCivilians = missionNamespace getVariable [QGVAR(mailAddressBookExcludeCivilians), true];
+private _ownIdentity = [_current, _activeUser] call FUNC(getMessengerIdentityForUser);
+if (count _ownIdentity == 0) then {
+	_ownIdentity = [_current] call FUNC(getMessengerIdentity);
+};
+private _contactSettings = [_current, _activeUser, _ownIdentity] call FUNC(getContactSettings);
+private _hasContactRules = _contactSettings getOrDefault ["hasRules", false];
+private _explicitContactRefs = _contactSettings getOrDefault ["explicitRefs", []];
+private _scope = if (_hasContactRules) then {
+	_contactSettings getOrDefault ["scope", "manual"]
+} else {
+	["ownSide", "friendly"] select _includeFriendly
+};
+if (_hasContactRules) then {
+	_excludeCivilians = _contactSettings getOrDefault ["excludeCivilians", true];
+};
 
 private _computers = [] call FUNC(getRegisteredComputers);
 {
@@ -75,28 +90,41 @@ if (GVAR(mobileDevices) isEqualType createHashMap) then {
 	private _data = _computer getVariable [QGVAR(data), createHashMap];
 	{
 		if (_x isEqualType createHashMap) then {
-			private _email = [_x getOrDefault ["email", ""]] call CBA_fnc_trim;
+			private _identity = [_computer, _x] call FUNC(getMessengerIdentityForUser);
+			private _email = [_identity getOrDefault ["email", _x getOrDefault ["email", ""]]] call CBA_fnc_trim;
 			private _emailKey = toLowerANSI _email;
 			if (_email isNotEqualTo "" && {!(_emailKey in _ownEmails) && {!(_emailKey in _knownEmails)}}) then {
-				private _name = _x getOrDefault ["displayName", _x getOrDefault ["messengerName", _x getOrDefault ["username", (_email splitString "@") param [0, _email]]]];
+				private _name = _identity getOrDefault ["name", _x getOrDefault ["displayName", _x getOrDefault ["messengerName", _x getOrDefault ["username", (_email splitString "@") param [0, _email]]]]];
 				private _nameLower = toLowerANSI _name;
-				private _targetSideText = _x getOrDefault ["messengerSide", _x getOrDefault ["side", _data getOrDefault ["messengerSide", ""]]];
+				private _targetSideText = _identity getOrDefault ["side", _x getOrDefault ["messengerSide", _x getOrDefault ["side", _data getOrDefault ["messengerSide", ""]]]];
 				private _targetSide = [_targetSideText] call _toSide;
-				private _allowed = _ownSide isNotEqualTo sideUnknown && {_targetSide isNotEqualTo sideUnknown};
+				private _explicitAllowed = (_explicitContactRefs findIf {
+					[_identity, _x] call FUNC(contactIdentityMatchesRef)
+				}) >= 0;
+				private _allowed = true;
 				if (_allowed && {(_nameLower select [0, 8]) isEqualTo "terminal"}) then {
 					_allowed = false;
 				};
 				if (_allowed && {_name in ["MMC Workstation", "MMC Mobile Device"]}) then {
 					_allowed = false;
 				};
-				if (_allowed && {_excludeCivilians && {_ownSide isNotEqualTo civilian && {_targetSide isEqualTo civilian}}}) then {
+				if (_allowed && {!_explicitAllowed}) then {
+					_allowed = _targetSideText isNotEqualTo "hidden" && {_ownSide isNotEqualTo sideUnknown && {_targetSide isNotEqualTo sideUnknown}};
+				};
+				if (_allowed && {!_explicitAllowed && {_excludeCivilians && {_ownSide isNotEqualTo civilian && {_targetSide isEqualTo civilian}}}}) then {
 					_allowed = false;
 				};
-				if (_allowed) then {
-					_allowed = if (_includeFriendly) then {
-						(_ownSide getFriend _targetSide) >= 0.6
-					} else {
-						_ownSide isEqualTo _targetSide
+				if (_allowed && {!_explicitAllowed}) then {
+					_allowed = switch (_scope) do {
+						case "friendly": {
+							(_ownSide getFriend _targetSide) >= 0.6
+						};
+						case "ownSide": {
+							_ownSide isEqualTo _targetSide
+						};
+						default {
+							false
+						};
 					};
 				};
 				if (_allowed) then {

@@ -60,5 +60,6 @@ createHashMapFromArray [
 	["side", _sideText],
 	["object", _object],
 	["user", _user],
+	["deviceIds", _data getOrDefault ["deviceIds", _data getOrDefault ["deviceId", []]]],
 	["isMobile", _object getVariable [QGVAR(isMobileComputer), false]]
 ]

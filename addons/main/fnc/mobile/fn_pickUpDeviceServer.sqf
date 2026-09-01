@@ -47,12 +47,16 @@ if (_uniqueClass isNotEqualTo "") then {
 
 private _data = _object getVariable [QGVAR(data), createHashMap];
 private _label = _data getOrDefault ["systemName", _object getVariable [QGVAR(systemName), _type getOrDefault ["label", "Mobile Device"]]];
+private _ownerName = [_object getVariable [QGVAR(mobileOwnerName), _data getOrDefault ["mobileOwnerName", ""]]] call CBA_fnc_trim;
+private _ownerUid = [_object getVariable [QGVAR(mobileOwnerUid), _data getOrDefault ["mobileOwnerUid", ""]]] call CBA_fnc_trim;
 private _record = createHashMapFromArray [
 	["id", format ["picked_%1_%2_%3", getPlayerUID _player, floor serverTime, floor random 100000]],
 	["key", _itemClass],
 	["itemClass", _itemClass],
 	["baseItemClass", _baseItemClass],
 	["label", _label],
+	["ownerName", _ownerName],
+	["ownerUid", _ownerUid],
 	["orientation", _object getVariable [QGVAR(mobileDefaultOrientation), _type getOrDefault ["orientation", "horizontal"]]],
 	["icon", _type getOrDefault ["icon", ""]],
 	["source", "picked"],

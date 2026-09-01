@@ -43,6 +43,7 @@ if (!isServer || {is3DEN}) exitWith {false};
 
 	private _password = _object getVariable [QGVAR(userPassword), ""];
 	private _lockCode = [_object getVariable [QGVAR(mobileLockCode), ""]] call CBA_fnc_trim;
+	private _hackFailureCode = [_object getVariable [QGVAR(hackFailureCode), ""]] call CBA_fnc_trim;
 	private _theme = _object getVariable [QGVAR(userTheme), "default"];
 	private _disabledApps = [_object] call FUNC(getDisabledAppsFromConfig);
 	private _messengerSide = _object getVariable [QGVAR(messengerSide), ""];
@@ -62,6 +63,7 @@ if (!isServer || {is3DEN}) exitWith {false};
 		["messengerName", _messengerName],
 		["messengerSide", _messengerSide],
 		["mobileLockCode", _lockCode],
+		["hackFailureCode", _hackFailureCode],
 		["disabledApps", _disabledApps]
 	];
 
@@ -74,12 +76,16 @@ if (!isServer || {is3DEN}) exitWith {false};
 	_object setVariable [QGVAR(mobileLockCode), _lockCode, true];
 	_object setVariable [QGVAR(mobileLockCodeSet), true, true];
 	_object setVariable [QGVAR(mobileLockCodeSource), "device", true];
+	if (_hackFailureCode isNotEqualTo "") then {
+		_object setVariable [QGVAR(hackFailureCode), _hackFailureCode, true];
+	};
 	[_object, _config] call FUNC(registerObject);
 	[_object, _username, _password, _email, _theme, createHashMap, "direct", _disabledApps, createHashMapFromArray [
 		["displayName", _messengerName],
 		["messengerName", _messengerName],
 		["side", ["hidden", _messengerSide] select _messengerVisible],
-		["messengerSide", ["hidden", _messengerSide] select _messengerVisible]
+		["messengerSide", ["hidden", _messengerSide] select _messengerVisible],
+		["hackFailureCode", _hackFailureCode]
 	]] call FUNC(addUser);
 	if (_messengerSide isNotEqualTo "") then {
 		private _data = _object getVariable [QGVAR(data), createHashMap];

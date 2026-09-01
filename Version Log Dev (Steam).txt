@@ -1,3 +1,63 @@
+[h1][b]Moony's Magnificent Computers[/b] - Update DD.MM.YYYY[/h1]
+Version: 0.1.3.11
+
+[h2]Added[/h2]
+[list]
+[*] Added MMC: Add Note and MMC: Add Messenger Conversation modules for pre-authored note files and mission-flair chat history on users, computers, placed mobile devices, and mobile profiles.
+[*] Added MMC: Add Contact to create explicit mutual Mail address book and Messenger contacts between synced playable units, desktop users, mobile profiles, and placed MMC devices.
+[*] Text files can now render scripted building-block screens through the optional Building Block Script field on MMC: Add Text File.
+[*] Added target-specific On Hack Failed SQF hooks for Register Computer, Add User, Mobile Profile, and placed MMC device attributes.
+[*] Added configurable failed-hack lockouts with locked desktop account rows and mobile lock-screen cooldown messages.
+[*] Added MMC: Add Custom App to attach scripted custom apps to computers, placed mobile devices, or mobile profiles without using the old mobile profile script field.
+[/list]
+
+[h2]Fixed[/h2]
+[list]
+[*] Add Mail modules now queue their configured mail on synced Add User modules, preventing timing/order issues when Eden modules initialize in a different order.
+[*] Pre-authored Messenger conversations are now sorted by their configured date and time instead of Eden module creation order.
+[/list]
+
+[h2]Removed[/h2]
+[list]
+[*] Nothing
+[/list]
+
+[h2]Changed[/h2]
+[list]
+[*] Side and friendly-side contact discovery can now be controlled per Add Contact module, with CBA contact visibility settings kept as fallback behavior.
+[*] Mobile profile setup is now consolidated into the single visible Mobile: Profile Eden module. The old Assign Profile workflow is handled by synced units, while advanced selectors stay opt-in.
+[*] Custom apps now use a configurable priority for their order on desktop launchers and mobile app drawers.
+[*] Mobile device ACE child actions now show the known owner name next to the carried phone or tablet.
+[/list]
+
+[hr][/hr]
+
+[h1][b]Moony's Magnificent Computers[/b] - Update 30.08.2026[/h1]
+Version: 0.1.3.2
+
+[h2]Added[/h2]
+[list]
+[*] Nothing
+[/list]
+
+[h2]Fixed[/h2]
+[list]
+[*] Desktop read-mail action buttons now stay anchored to the top-left of the content box.
+[*] Desktop Address Book editor fields and action buttons now stay inside the content box above the taskbar.
+[/list]
+
+[h2]Removed[/h2]
+[list]
+[*] Nothing
+[/list]
+
+[h2]Changed[/h2]
+[list]
+[*] Nothing
+[/list]
+
+[hr][/hr]
+
 [h1][b]Moony's Magnificent Computers[/b] - Update 20.08.2026[/h1]
 Version: 0.1.3.0
 

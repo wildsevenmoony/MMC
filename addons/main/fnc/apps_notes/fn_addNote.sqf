@@ -10,6 +10,7 @@
  * 2: Note body <STRING, default: "">
  * 3: Username to receive the note <STRING, optional>
  * 4: Note id <STRING, optional>
+ * 5: Source id used to replace previous seeded copies <STRING, optional>
  *
  * Return Value:
  * Added <BOOL>
@@ -20,7 +21,8 @@ params [
 	["_title", "Untitled note", [""]],
 	["_body", "", [""]],
 	["_username", "", [""]],
-	["_id", "", [""]]
+	["_id", "", [""]],
+	["_sourceId", "", [""]]
 ];
 
 if (isNull _object) exitWith {false};
@@ -37,6 +39,7 @@ if (_id isEqualTo "") then {
 private _stamp = call FUNC(formatMailDate);
 private _note = createHashMapFromArray [
 	["id", _id],
+	["sourceModule", _sourceId],
 	["title", _title],
 	["body", _body],
 	["createdDate", _stamp select 0],
@@ -47,6 +50,22 @@ private _note = createHashMapFromArray [
 
 private _data = _object getVariable [QGVAR(data), [createHashMap] call FUNC(createDefaultData)];
 private _added = false;
+private _upsertNote = {
+	params [["_notes", [], [[]]]];
+
+	private _filteredNotes = _notes select {
+		if !(_x isEqualType createHashMap) exitWith {true};
+
+		private _entrySource = _x getOrDefault ["sourceModule", ""];
+		private _entryId = _x getOrDefault ["id", ""];
+		if (_sourceId isNotEqualTo "") exitWith {_entrySource isNotEqualTo _sourceId};
+		if (_id isNotEqualTo "") exitWith {_entryId isNotEqualTo _id};
+		true
+	};
+
+	_filteredNotes pushBack _note;
+	_filteredNotes
+};
 
 if (_username isNotEqualTo "") then {
 	private _users = _data getOrDefault ["users", []];
@@ -54,7 +73,7 @@ if (_username isNotEqualTo "") then {
 	if (_index >= 0) then {
 		private _user = _users select _index;
 		private _notes = +(_user getOrDefault ["notes", []]);
-		_notes pushBack _note;
+		_notes = [_notes] call _upsertNote;
 		_user set ["notes", _notes];
 		_users set [_index, _user];
 		_data set ["users", _users];
@@ -65,7 +84,7 @@ if (_username isNotEqualTo "") then {
 	};
 } else {
 	private _notes = +(_data getOrDefault ["notes", []]);
-	_notes pushBack _note;
+	_notes = [_notes] call _upsertNote;
 	_data set ["notes", _notes];
 	_added = true;
 };

@@ -604,6 +604,7 @@ _customApps = _customApps select {
 	_x isEqualType createHashMap
 	&& {(_x getOrDefault ["id", ""]) isNotEqualTo ""}
 };
+_customApps = [_customApps] call FUNC(sortCustomApps);
 private _hasCustomApps = !_systemOverlayVisible && {_customApps isNotEqualTo []};
 private _customOpen = _display getVariable [QGVAR(mobileCustomAppsOpen), false];
 private _hasNavPane = !_systemOverlayVisible && {(lbSize _list > 0) && {_currentApp in ["files", "mail", "messages", "notes"]}};

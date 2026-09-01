@@ -24,6 +24,9 @@ _data set ["autoLoginUsername", _config getOrDefault ["autoLoginUsername", ""]];
 if ("mobileLockCode" in keys _config) then {
 	_data set ["mobileLockCode", _config getOrDefault ["mobileLockCode", ""]];
 };
+if ("hackFailureCode" in keys _config) then {
+	_data set ["hackFailureCode", _config getOrDefault ["hackFailureCode", ""]];
+};
 _data set ["disabledApps", [_config getOrDefault ["disabledApps", []]] call FUNC(normalizeStandardAppIds)];
 _data set ["desktopTitle", _config getOrDefault ["desktopTitle", "Welcome"]];
 _data set ["desktopContent", _config getOrDefault ["desktopContent", "Select an app on the left. Files, Mail, Messenger, and Notes are wired to the computer data model now.<br/><br/>The Start button controls power state."]];

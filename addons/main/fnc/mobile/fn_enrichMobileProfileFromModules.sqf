@@ -2,8 +2,9 @@
 
 /*
  * Author: Moony
- * Adds synced MMC layout, desktop, file, picture, audio, and mail module data to a
- * mobile profile hashmap without executing or deleting those synced modules.
+ * Adds synced MMC layout, desktop, file, picture, audio, note, Messenger, and
+ * mail module data to a mobile profile hashmap without executing or deleting
+ * those synced modules.
  *
  * Arguments:
  * 0: Profile <HASHMAP>
@@ -30,6 +31,9 @@ private _contentTypes = [
 	QGVAR(addTextFile),
 	QGVAR(addPicture),
 	QGVAR(addAudio),
+	QGVAR(addCustomApp),
+	QGVAR(addNote),
+	QGVAR(addMessengerConversation),
 	QGVAR(addMail)
 ];
 
@@ -82,7 +86,8 @@ _objects = _objects arrayIntersect _objects;
 				["name", _x getVariable [QGVAR(fileName), "intel.txt"]],
 				["type", "text"],
 				["path", _x getVariable [QGVAR(fileName), "intel.txt"]],
-				["content", _x getVariable [QGVAR(fileContent), "Mission intel goes here."]]
+				["content", _x getVariable [QGVAR(fileContent), "Mission intel goes here."]],
+				["script", [_x getVariable [QGVAR(fileScript), ""]] call CBA_fnc_trim]
 			];
 			_profileOut set ["files", _files];
 			private _lastFile = _files select -1;
@@ -141,6 +146,89 @@ _objects = _objects arrayIntersect _objects;
 				["name", _name],
 				["soundClass", _soundClass],
 				["fileCount", count _files]
+			]] call FUNC(debugLog);
+		};
+		case QGVAR(addCustomApp): {
+			private _sourceModule = netId _x;
+			private _script = [_x getVariable [QGVAR(customAppScript), ""]] call CBA_fnc_trim;
+			private _priority = _x getVariable [QGVAR(customAppPriority), 100];
+			if !(_priority isEqualType 0) then {
+				_priority = parseNumber str _priority;
+			};
+
+			if (_script isNotEqualTo "") then {
+				private _scripts = +(_profileOut getOrDefault ["appScripts", []]);
+				if !(_scripts isEqualType []) then {
+					_scripts = [];
+				};
+				_scripts = _scripts select {
+					if (_x isEqualType createHashMap) then {
+						_x getOrDefault ["sourceModule", ""] isNotEqualTo _sourceModule
+					} else {
+						true
+					}
+				};
+				_scripts pushBack createHashMapFromArray [
+					["sourceModule", _sourceModule],
+					["script", _script],
+					["priority", _priority]
+				];
+				_profileOut set ["appScripts", _scripts];
+				["MobileProfile", "Enriched custom app", createHashMapFromArray [
+					["module", _x],
+					["script", _script],
+					["priority", _priority],
+					["scriptCount", count _scripts]
+				]] call FUNC(debugLog);
+			};
+		};
+		case QGVAR(addNote): {
+			private _sourceModule = netId _x;
+			private _notes = +(_profileOut getOrDefault ["notes", []]);
+			if !(_notes isEqualType []) then {
+				_notes = [];
+			};
+			_notes = _notes select {!(_x isEqualType createHashMap) || {_x getOrDefault ["sourceModule", ""] isNotEqualTo _sourceModule}};
+			_notes pushBack createHashMapFromArray [
+				["sourceModule", _sourceModule],
+				["id", format ["%1:note", _sourceModule]],
+				["title", _x getVariable [QGVAR(noteTitle), "Personal Note"]],
+				["body", _x getVariable [QGVAR(noteBody), ""]]
+			];
+			_profileOut set ["notes", _notes];
+			private _lastNote = _notes select -1;
+			["MobileProfile", "Enriched note", createHashMapFromArray [
+				["module", _x],
+				["title", _lastNote getOrDefault ["title", ""]],
+				["noteCount", count _notes]
+			]] call FUNC(debugLog);
+		};
+		case QGVAR(addMessengerConversation): {
+			private _sourceModule = netId _x;
+			private _messages = +(_profileOut getOrDefault ["messages", []]);
+			if !(_messages isEqualType []) then {
+				_messages = [];
+			};
+			_messages = _messages select {!(_x isEqualType createHashMap) || {_x getOrDefault ["sourceModule", ""] isNotEqualTo _sourceModule}};
+			_messages pushBack createHashMapFromArray [
+				["sourceModule", _sourceModule],
+				["direction", _x getVariable [QGVAR(messengerDirection), "received"]],
+				["counterpartName", _x getVariable [QGVAR(messengerCounterpartName), "Unknown Contact"]],
+				["counterpartEmail", _x getVariable [QGVAR(messengerCounterpartEmail), ""]],
+				["counterpartUsername", _x getVariable [QGVAR(messengerCounterpartUsername), ""]],
+				["body", _x getVariable [QGVAR(messengerBody), "Message body goes here."]],
+				["date", _x getVariable [QGVAR(messengerDate), ""]],
+				["time", _x getVariable [QGVAR(messengerTime), ""]],
+				["senderRead", _x getVariable [QGVAR(messengerSenderRead), true]],
+				["recipientRead", _x getVariable [QGVAR(messengerRecipientRead), false]]
+			];
+			_profileOut set ["messages", _messages];
+			private _lastMessage = _messages select -1;
+			["MobileProfile", "Enriched Messenger conversation", createHashMapFromArray [
+				["module", _x],
+				["direction", _lastMessage getOrDefault ["direction", ""]],
+				["counterpartName", _lastMessage getOrDefault ["counterpartName", ""]],
+				["messageCount", count _messages]
 			]] call FUNC(debugLog);
 		};
 		case QGVAR(addMail): {

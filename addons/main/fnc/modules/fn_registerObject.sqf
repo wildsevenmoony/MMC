@@ -33,6 +33,10 @@ private _messengerName = [_config getOrDefault ["messengerName", ""]] call CBA_f
 if (_messengerName isNotEqualTo "") then {
 	_object setVariable [QGVAR(messengerName), _messengerName, true];
 };
+private _hackFailureCode = [_config getOrDefault ["hackFailureCode", _object getVariable [QGVAR(hackFailureCode), ""]]] call CBA_fnc_trim;
+if (_hackFailureCode isNotEqualTo "") then {
+	_object setVariable [QGVAR(hackFailureCode), _hackFailureCode, true];
+};
 
 private _existingData = _object getVariable [QGVAR(data), createHashMap];
 private _data = _config getOrDefault ["data", [_config] call FUNC(createDefaultData)];
@@ -41,6 +45,9 @@ if (_messengerSide isNotEqualTo "") then {
 };
 if (_messengerName isNotEqualTo "") then {
 	_data set ["messengerName", _messengerName];
+};
+if (_hackFailureCode isNotEqualTo "") then {
+	_data set ["hackFailureCode", _hackFailureCode];
 };
 if (count _existingData > 0 && {!("data" in (keys _config))}) then {
 	{
@@ -56,7 +63,8 @@ if (count _existingData > 0 && {!("data" in (keys _config))}) then {
 		"desktopTitle",
 		"desktopContent",
 		"desktopAlign",
-		"desktopScript"
+		"desktopScript",
+		"hackLockoutUntil"
 	];
 };
 _object setVariable [QGVAR(data), _data, true];
@@ -112,7 +120,8 @@ if (GVAR(pendingGlobalUsers) isEqualType []) then {
 				["displayName", _x getOrDefault ["displayName", _x getOrDefault ["username", "operator"]]],
 				["messengerName", _x getOrDefault ["messengerName", _x getOrDefault ["username", "operator"]]],
 				["side", _x getOrDefault ["side", ""]],
-				["messengerSide", _x getOrDefault ["messengerSide", _x getOrDefault ["side", ""]]]
+				["messengerSide", _x getOrDefault ["messengerSide", _x getOrDefault ["side", ""]]],
+				["hackFailureCode", _x getOrDefault ["hackFailureCode", ""]]
 			]
 		] call FUNC(addUser);
 	} forEach GVAR(pendingGlobalUsers);

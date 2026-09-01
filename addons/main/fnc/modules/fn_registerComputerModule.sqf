@@ -47,6 +47,7 @@ private _userModules = _objects select {typeOf _x isEqualTo QGVAR(addUser)};
 private _targets = _objects select {!(_x isKindOf "Logic")};
 private _loginRequired = _logic getVariable [QGVAR(loginRequired), true];
 private _disabledApps = [_logic] call FUNC(getDisabledAppsFromConfig);
+private _hackFailureCode = [_logic getVariable [QGVAR(hackFailureCode), ""]] call CBA_fnc_trim;
 
 private _config = createHashMapFromArray [
 	["poweredOn", _logic getVariable [QGVAR(poweredOn), true]],
@@ -58,6 +59,9 @@ private _config = createHashMapFromArray [
 
 if (!_loginRequired && {_userModules isNotEqualTo []}) then {
 	_config set ["autoLoginUsername", (_userModules select 0) getVariable [QGVAR(userName), "operator"]];
+};
+if (_hackFailureCode isNotEqualTo "") then {
+	_config set ["hackFailureCode", _hackFailureCode];
 };
 
 private _layout = _logic getVariable [QGVAR(computerLayout), createHashMap];

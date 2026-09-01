@@ -57,7 +57,9 @@ private _profileModules = _objects select {
 	private _type = typeOf _x;
 	(_x getVariable [QGVAR(isMobileProfileModule), false]) || {_type in [QGVAR(mobileProfile), QGVAR(assignMobileProfile)]}
 };
-private _userModules = _objects select {_x getVariable [QGVAR(isUserModule), false]};
+private _userModules = _objects select {
+	(_x getVariable [QGVAR(isUserModule), false]) || {typeOf _x isEqualTo QGVAR(addUser)}
+};
 
 ["Modules", "Add Mail module resolving targets", createHashMapFromArray [
 	["module", _logic],
@@ -103,6 +105,70 @@ private _directSourceKey = {
 		_suffix = "cc";
 	};
 	format ["%1:%2:%3:%4", _sourceModule, _selectedKey, _selectedAddress, _suffix]
+};
+private _userConfigFromModule = {
+	params [["_module", objNull, [objNull]]];
+
+	private _userConfig = _module getVariable [QGVAR(userConfig), createHashMap];
+	if !(_userConfig isEqualType createHashMap) then {
+		_userConfig = createHashMap;
+	};
+
+	private _username = [_userConfig getOrDefault ["username", _module getVariable [QGVAR(userName), "operator"]]] call CBA_fnc_trim;
+	private _email = [_userConfig getOrDefault ["email", _module getVariable [QGVAR(userEmail), "operator@mmcsystems.com"]]] call CBA_fnc_trim;
+	if (_username isNotEqualTo "") then {
+		_userConfig set ["username", _username];
+	};
+	if (_email isNotEqualTo "") then {
+		_userConfig set ["email", _email];
+	};
+
+	_userConfig
+};
+private _queueUserMail = {
+	params [
+		["_module", objNull, [objNull]],
+		["_username", "", [""]],
+		["_selectedEmail", "", [""]]
+	];
+
+	if (isNull _module || {_username isEqualTo ""}) exitWith {""};
+
+	private _sourceKey = [_selectedEmail, _username, _direction] call _directSourceKey;
+	private _pendingMails = _module getVariable [QGVAR(pendingMails), []];
+	if !(_pendingMails isEqualType []) then {
+		_pendingMails = [];
+	};
+	_pendingMails = _pendingMails select {
+		!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceKey}
+	};
+	_pendingMails pushBack createHashMapFromArray [
+		["sourceModule", _sourceKey],
+		["direction", _direction],
+		["counterpart", _counterpart],
+		["cc", _cc],
+		["subject", _subject],
+		["body", _body],
+		["date", _date],
+		["time", _time],
+		["attachment", _attachment],
+		["attachmentDescription", _attachmentDescription],
+		["recipientRead", _recipientRead],
+		["senderRead", _senderRead],
+		["ccRead", _ccRead]
+	];
+	_module setVariable [QGVAR(pendingMails), _pendingMails, true];
+
+	["Modules", "Add Mail queued on Add User module", createHashMapFromArray [
+		["mailModule", _logic],
+		["userModule", _module],
+		["username", _username],
+		["email", _selectedEmail],
+		["sourceKey", _sourceKey],
+		["pendingCount", count _pendingMails]
+	]] call FUNC(debugLog);
+
+	_sourceKey
 };
 
 {
@@ -166,9 +232,12 @@ private _directSourceKey = {
 
 if (_userModules isNotEqualTo []) then {
 	{
-		private _userConfig = _x getVariable [QGVAR(userConfig), createHashMap];
+		private _userModule = _x;
+		private _userConfig = [_userModule] call _userConfigFromModule;
 		private _username = _userConfig getOrDefault ["username", ""];
-		private _userSyncs = synchronizedObjects _x;
+		private _selectedEmail = [_userConfig getOrDefault ["email", ""]] call CBA_fnc_trim;
+		private _queuedSourceKey = [_userModule, _username, _selectedEmail] call _queueUserMail;
+		private _userSyncs = synchronizedObjects _userModule;
 		private _targets = _userSyncs select {_x getVariable [QGVAR(isComputer), false]};
 		private _registerModules = _userSyncs select {typeOf _x isEqualTo QGVAR(registerComputer)};
 		{
@@ -184,11 +253,19 @@ if (_userModules isNotEqualTo []) then {
 		};
 
 		{
-			private _selectedEmail = [_userConfig getOrDefault ["email", ""]] call CBA_fnc_trim;
-			private _sourceKey = [_selectedEmail, _username, _direction] call _directSourceKey;
+			private _sourceKey = _queuedSourceKey;
+			if (_sourceKey isEqualTo "") then {
+				_sourceKey = [_selectedEmail, _username, _direction] call _directSourceKey;
+			};
 			private _added = [_x, _username, _direction, _counterpart, _cc, _subject, _body, _date, _time, _attachment, _attachmentDescription, _recipientRead, _senderRead, _ccRead, _sourceKey, false] call FUNC(seedMail);
 			if (!_added) then {
-				diag_log format ["[MMC] Add Mail module failed for user '%1' on %2", _username, _x];
+				["Modules", "Add Mail direct seed deferred or failed", createHashMapFromArray [
+					["mailModule", _logic],
+					["userModule", _userModule],
+					["username", _username],
+					["computer", _x],
+					["sourceKey", _sourceKey]
+				]] call FUNC(debugLog);
 			};
 		} forEach _targets;
 	} forEach _userModules;
@@ -333,7 +410,7 @@ private _addSelectedMailTarget = {
 	};
 } forEach _profileModules;
 {
-	private _userConfig = _x getVariable [QGVAR(userConfig), createHashMap];
+	private _userConfig = [_x] call _userConfigFromModule;
 	if (_userConfig isEqualType createHashMap) then {
 		private _email = [_userConfig getOrDefault ["email", ""]] call CBA_fnc_trim;
 		if (_email isEqualTo "") then {

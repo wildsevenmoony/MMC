@@ -71,6 +71,7 @@ if !(_requestedOrientation in ["horizontal", "vertical"]) then {
 private _label = _deviceInfo getOrDefault ["label", _type getOrDefault ["label", "Mobile Device"]];
 
 private _device = GVAR(mobileDevices) getOrDefault [_storeKey, objNull];
+private _createdDevice = isNull _device;
 if (isNull _device) then {
 	private _logicGroup = createGroup sideLogic;
 	_device = _logicGroup createUnit ["Logic", [0, 0, 0], [], 0, "NONE"];
@@ -82,6 +83,14 @@ if (isNull _device) then {
 	_device setVariable [QGVAR(poweredOn), true, true];
 	_device setVariable [QGVAR(booting), false, true];
 	_device setVariable [QGVAR(activeUser), createHashMap, true];
+};
+private _sourceOwnerUid = [_deviceInfo getOrDefault ["ownerUid", ""]] call CBA_fnc_trim;
+if (_source isEqualTo "picked" && {_sourceOwnerUid isNotEqualTo ""}) then {
+	_device setVariable [QGVAR(mobileOwnerUid), _sourceOwnerUid, true];
+};
+if (_source isEqualTo "personal" && {_createdDevice || {!_usesPersistentItemStore}}) then {
+	_device setVariable [QGVAR(mobileOwnerName), name _player, true];
+	_device setVariable [QGVAR(mobileOwnerIsPlayer), true, true];
 };
 ["Mobile", "Resolved mobile logic object", createHashMapFromArray [
 	["storeKey", _storeKey],
@@ -174,6 +183,16 @@ if (_sourceData isEqualType createHashMap && {count _sourceData > 0} && {!_usesP
 };
 
 _data = _device getVariable [QGVAR(data), createHashMap];
+if (_source isEqualTo "personal" && {_createdDevice || {!_usesPersistentItemStore}}) then {
+	_data set ["mobileOwnerName", name _player];
+	_data set ["mobileOwnerIsPlayer", true];
+	_device setVariable [QGVAR(data), _data, true];
+} else {
+	if (_source isEqualTo "picked" && {_sourceOwnerUid isNotEqualTo ""}) then {
+		_data set ["mobileOwnerUid", _sourceOwnerUid];
+		_device setVariable [QGVAR(data), _data, true];
+	};
+};
 private _mobileUsers = _data getOrDefault ["users", []];
 private _mobileUserIndex = _mobileUsers findIf {toLowerANSI (_x getOrDefault ["username", ""]) isEqualTo toLowerANSI _username};
 private _preserveStoredIdentity = _source isEqualTo "picked" || {_usesPersistentItemStore && {!_dataWasEmpty}};
@@ -219,8 +238,39 @@ if (_profileUsername isEqualTo "") then {
 
 [] call FUNC(refreshMobileProfilesFromModules);
 
-private _profiles = [_player, _deviceInfo] call FUNC(selectMobileProfiles);
-private _profileIds = _profiles apply {_x getOrDefault ["id", ""]} select {_x isNotEqualTo ""};
+private _storedProfileIds = _device getVariable [QGVAR(mobileAppliedProfiles), []];
+if !(_storedProfileIds isEqualType []) then {
+	_storedProfileIds = [];
+};
+private _ownerUid = _device getVariable [QGVAR(mobileOwnerUid), ""];
+private _canRefreshProfiles = !_usesPersistentItemStore || {_source isNotEqualTo "picked" && {_dataWasEmpty || {_ownerUid isEqualTo "" || {_ownerUid isEqualTo _uid}}}};
+private _profilesFromIds = {
+	params [["_ids", [], [[]]]];
+
+	private _profilesById = [];
+	if (GVAR(mobileProfiles) isEqualType []) then {
+		{
+			private _lookup = toLowerANSI ([_x] call CBA_fnc_trim);
+			private _index = GVAR(mobileProfiles) findIf {toLowerANSI (_x getOrDefault ["id", ""]) isEqualTo _lookup};
+			if (_index >= 0) then {
+				_profilesById pushBack (GVAR(mobileProfiles) select _index);
+			};
+		} forEach _ids;
+	};
+	_profilesById
+};
+
+private _profileMode = "selected";
+private _profiles = [];
+private _profileIds = [];
+if (_canRefreshProfiles) then {
+	_profiles = [_player, _deviceInfo] call FUNC(selectMobileProfiles);
+	_profileIds = _profiles apply {_x getOrDefault ["id", ""]} select {_x isNotEqualTo ""};
+} else {
+	_profileMode = "stored";
+	_profileIds = +_storedProfileIds;
+	_profiles = [_profileIds] call _profilesFromIds;
+};
 private _lockCodeSet = false;
 private _lockCode = "";
 private _lockCodeSource = "none";
@@ -244,7 +294,7 @@ if (!_lockCodeSet && {"mobileLockCode" in keys _data}) then {
 		_lockCodeSource = "deviceData";
 	};
 };
-if (!_lockCodeSet && {"clientLockCode" in keys _deviceInfo}) then {
+if (!_lockCodeSet && {_canRefreshProfiles && {"clientLockCode" in keys _deviceInfo}}) then {
 	_lockCodeSet = true;
 	_lockCode = [_deviceInfo getOrDefault ["clientLockCode", ""]] call CBA_fnc_trim;
 	_lockCodeSource = "clientSetting";
@@ -258,12 +308,16 @@ if (_lockCodeSet) then {
 } else {
 	_device setVariable [QGVAR(mobileLockCode), "", true];
 	_device setVariable [QGVAR(mobileLockCodeSet), false, true];
-	_device setVariable [QGVAR(mobileLockCodeSource), "clientSetting", true];
+	_device setVariable [QGVAR(mobileLockCodeSource), "none", true];
 };
 
 ["Mobile", "Profiles selected for mobile open", createHashMapFromArray [
 	["profileUsername", _profileUsername],
 	["profileIds", _profileIds],
+	["profileMode", _profileMode],
+	["canRefreshProfiles", _canRefreshProfiles],
+	["ownerUid", _ownerUid],
+	["requestUid", _uid],
 	["lockCodeSource", _lockCodeSource],
 	["hasLockCode", _lockCodeSet && {_lockCode isNotEqualTo ""}],
 	["profiles", _profiles apply {
@@ -273,6 +327,8 @@ if (_lockCodeSet) then {
 			["hasLockCode", ("lockCode" in keys _x) && {(_x getOrDefault ["lockCode", ""]) isNotEqualTo ""}],
 			["files", count (_x getOrDefault ["files", []])],
 			["mails", count (_x getOrDefault ["mails", []])],
+			["notes", count (_x getOrDefault ["notes", []])],
+			["messages", count (_x getOrDefault ["messages", []])],
 			["appScripts", _x getOrDefault ["appScripts", []]],
 			["hasLayout", count (_x getOrDefault ["layout", createHashMap]) > 0]
 		]
@@ -283,8 +339,6 @@ if !(_appliedContentProfiles isEqualType []) then {
 	_appliedContentProfiles = [];
 };
 
-private _ownerUid = _device getVariable [QGVAR(mobileOwnerUid), _uid];
-private _canRefreshProfiles = !_usesPersistentItemStore || {_dataWasEmpty || {_ownerUid isEqualTo _uid}};
 if (_canRefreshProfiles) then {
 	["Mobile", "Applying selected profiles", createHashMapFromArray [
 		["canRefreshProfiles", _canRefreshProfiles],
@@ -293,7 +347,9 @@ if (_canRefreshProfiles) then {
 	{
 		private _profileId = _x getOrDefault ["id", ""];
 		private _hasSeedContent = (_x getOrDefault ["files", []]) isNotEqualTo []
-			|| {(_x getOrDefault ["mails", _x getOrDefault ["mail", []]]) isNotEqualTo []};
+			|| {(_x getOrDefault ["mails", _x getOrDefault ["mail", []]]) isNotEqualTo []
+			|| {(_x getOrDefault ["notes", []]) isNotEqualTo []
+			|| {(_x getOrDefault ["messages", _x getOrDefault ["messengerMessages", []]]) isNotEqualTo []}}};
 		private _shouldApplySeedContent = !(_profileId in _appliedContentProfiles) || {_x getOrDefault ["reapplyContent", false]};
 		[_device, _player, _x, _profileUsername, _shouldApplySeedContent] call FUNC(applyMobileProfile);
 		private _hasProfileId = _profileId isNotEqualTo "";
@@ -350,6 +406,7 @@ if (_openDisplay) then {
 				["files", count (_x getOrDefault ["files", []])],
 				["mail", count (_x getOrDefault ["mail", []])],
 				["outbox", count (_x getOrDefault ["outbox", []])],
+				["notes", count (_x getOrDefault ["notes", []])],
 				["aliases", _x getOrDefault ["emailAliases", []]]
 			]
 		}],

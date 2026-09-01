@@ -165,6 +165,7 @@ private _messages = missionNamespace getVariable [QGVAR(messengerMessages), GVAR
 if !(_messages isEqualType []) then {
 	_messages = [];
 };
+_messages = [_messages] call FUNC(sortMessengerMessages);
 
 private _messageMatches = {
 	params [

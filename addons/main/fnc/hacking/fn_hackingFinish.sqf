@@ -35,7 +35,7 @@ private _computer = _display getVariable [QGVAR(computer), objNull];
 if (isNull _computer) exitWith {false};
 
 if (_mode isEqualTo "mobile") exitWith {
-	private _expected = _display getVariable [QGVAR(mobileLockCode), missionNamespace getVariable [QGVAR(mobileLockCode), ""]];
+	private _expected = _display getVariable [QGVAR(mobileLockCode), ""];
 	[_computer, _expected, _state getOrDefault ["hacker", player]] call FUNC(hackingRecordMobileCode);
 	[_display, _expected] call FUNC(setMobileLockInput);
 	call FUNC(unlockMobile);

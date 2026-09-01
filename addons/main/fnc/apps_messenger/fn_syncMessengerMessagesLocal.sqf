@@ -13,6 +13,7 @@
 
 params [["_messages", [], [[]]]];
 
+_messages = [_messages] call FUNC(sortMessengerMessages);
 missionNamespace setVariable [QGVAR(messengerMessages), _messages, false];
 GVAR(messengerMessages) = _messages;
 

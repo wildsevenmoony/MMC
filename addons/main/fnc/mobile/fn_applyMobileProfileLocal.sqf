@@ -44,6 +44,48 @@ private _asArray = {
 	[_value]
 };
 
+private _normalizeAppScript = {
+	params ["_entry"];
+
+	private _script = "";
+	private _priority = 100;
+	private _sourceModule = "";
+
+	if (_entry isEqualType "") then {
+		_script = _entry;
+	} else {
+		if (_entry isEqualType createHashMap) then {
+			_script = _entry getOrDefault ["script", ""];
+			_priority = _entry getOrDefault ["priority", 100];
+			_sourceModule = _entry getOrDefault ["sourceModule", ""];
+		} else {
+			if (_entry isEqualType []) then {
+				if (_entry isNotEqualTo [] && {(_entry select 0) isEqualType ""}) then {
+					_script = _entry param [0, "", [""]];
+					_priority = _entry param [1, 100, [0, ""]];
+					_sourceModule = _entry param [2, "", [""]];
+				} else {
+					private _map = createHashMapFromArray _entry;
+					_script = _map getOrDefault ["script", ""];
+					_priority = _map getOrDefault ["priority", 100];
+					_sourceModule = _map getOrDefault ["sourceModule", ""];
+				};
+			};
+		};
+	};
+
+	_script = [_script] call CBA_fnc_trim;
+	if !(_priority isEqualType 0) then {
+		_priority = parseNumber str _priority;
+	};
+
+	createHashMapFromArray [
+		["script", _script],
+		["priority", _priority],
+		["sourceModule", _sourceModule]
+	]
+};
+
 {
 	[_device, _x] call FUNC(removeApp);
 } forEach (_device getVariable [QGVAR(mobileProfileAppIds), []]);
@@ -74,39 +116,18 @@ private _appIds = [];
 		} forEach (_profile getOrDefault ["apps", []]);
 
 		{
-			private _script = [_x] call CBA_fnc_trim;
-			if (_script isNotEqualTo "" && {fileExists _script}) then {
-				private _beforeApps = (_device getVariable [QGVAR(customApps), []]) apply {toLowerANSI (_x getOrDefault ["id", ""])};
-				private _result = [_device, _player, _profile] call (compile preprocessFileLineNumbers _script);
-				["MobileProfile", "Executed mobile profile app script", createHashMapFromArray [
-					["profileId", _profile getOrDefault ["id", ""]],
-					["script", _script],
-					["result", _result]
-				]] call FUNC(debugLog);
-				if (_result isEqualType "") then {
-					_appIds pushBackUnique (toLowerANSI _result);
-				} else {
-					if (_result isEqualType []) then {
-						{
-							if (_x isEqualType "") then {
-								_appIds pushBackUnique (toLowerANSI _x);
-							};
-						} forEach _result;
-					};
-				};
-				{
-					private _id = toLowerANSI (_x getOrDefault ["id", ""]);
-					if (_id isNotEqualTo "" && {!(_id in _beforeApps)}) then {
-						_appIds pushBackUnique _id;
-					};
-				} forEach (_device getVariable [QGVAR(customApps), []]);
-			} else {
-				diag_log format ["[MMC] Mobile profile app script not found: %1", _script];
-				["MobileProfile", "Mobile profile app script not found", createHashMapFromArray [
-					["profileId", _profile getOrDefault ["id", ""]],
-					["script", _script]
-				]] call FUNC(debugLog);
-			};
+			private _scriptConfig = [_x] call _normalizeAppScript;
+			private _script = _scriptConfig getOrDefault ["script", ""];
+			private _ids = [
+				_device,
+				_script,
+				_scriptConfig getOrDefault ["priority", 100],
+				_scriptConfig getOrDefault ["sourceModule", ""],
+				_profile
+			] call FUNC(applyCustomAppScriptLocal);
+			{
+				_appIds pushBackUnique _x;
+			} forEach _ids;
 		} forEach ([_profile getOrDefault ["appScripts", []]] call _asArray);
 	};
 } forEach _profiles;

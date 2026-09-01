@@ -65,6 +65,15 @@
 			defaultValue = "''"; \
 			expression = "_this setVariable ['%s', _value, true];"; \
 		}; \
+		class GVAR(hackFailureCode) { \
+			property = QGVAR(hackFailureCode); \
+			displayName = "On Hack Failed"; \
+			tooltip = "Optional SQF executed on the server after a hack against this placed device fails. Params: [target, hacker, mode, username, user, lockoutUntil, lockoutDuration, source]."; \
+			control = "Edit"; \
+			typeName = "STRING"; \
+			defaultValue = "''"; \
+			expression = "_this setVariable ['%s', _value, true];"; \
+		}; \
 		class GVAR(userEmail) { \
 			property = QGVAR(userEmail); \
 			displayName = "E-Mail Address"; \
@@ -287,6 +296,22 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
+			class GVAR(registerComputerHackingCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Hacking";
+				description = "";
+			};
+
+			class GVAR(hackFailureCode): Edit {
+				property = QGVAR(hackFailureCode);
+				displayName = "On Hack Failed";
+				tooltip = "Optional SQF executed on the server after a hack against this computer fails. Params: [target, hacker, mode, username, user, lockoutUntil, lockoutDuration, source].";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
 			class GVAR(registerComputerAppsCategory) {
 				data = "AttributeSystemSubcategory";
 				control = "SubCategory";
@@ -334,16 +359,16 @@ class CfgVehicles {
 		};
 
 		class ModuleDescription: ModuleDescription {
-			description = "Sync any object to this module to make it an MMC computer. Optionally sync Add User modules for direct computer users.";
+			description = "Sync any object to this module to make it an MMC computer. Optionally sync Add User and content modules for direct computer setup.";
 			sync[] = {"LocationArea_F"};
 
 			class LocationArea_F {
-				description[] = {"Synchronise any laptop, PC, object, or Add User module to this module."};
+				description[] = {"Synchronise any laptop, PC, object, Add User module, or MMC content module to this module."};
 				position = 0;
 				direction = 0;
 				optional = 0;
 				duplicate = 1;
-				synced[] = {"AnyStaticObject", "AnyVehicle", QGVAR(addUser)};
+				synced[] = {"AnyStaticObject", "AnyVehicle", QGVAR(addUser), QGVAR(customLayout), QGVAR(modifyDesktop), QGVAR(addTextFile), QGVAR(addPicture), QGVAR(addAudio), QGVAR(addMail), QGVAR(addNote), QGVAR(addMessengerConversation), QGVAR(addContact), QGVAR(addCustomApp)};
 			};
 		};
 	};
@@ -360,28 +385,197 @@ class CfgVehicles {
 		scope = 2;
 
 		class Attributes: AttributesBase {
-			class GVAR(mobileProfileMatchingCategory) {
+			class GVAR(mobileProfileAssignmentCategory) {
 				data = "AttributeSystemSubcategory";
 				control = "SubCategory";
-				displayName = "Profile Matching";
-				description = "";
+				displayName = "Assignment";
+				description = "Sync playable or AI units here for the normal slot-based workflow. Content modules synced here seed the profile.";
+			};
+
+			class GVAR(mobileProfileGiveDevice): Checkbox {
+				property = QGVAR(mobileProfileGiveDevice);
+				displayName = "Add Device to Synced Units";
+				tooltip = "If enabled, synced units receive the chosen MMC mobile device item at mission start. The profile also applies to personal MMC devices they take from an arsenal later.";
+				typeName = "BOOL";
+				defaultValue = "false";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mobileProfileDevice): Combo {
+				property = QGVAR(mobileProfileDevice);
+				displayName = "Device to Add";
+				tooltip = "Device item added to synced units when Add Device to Synced Units is enabled. This does not restrict the profile unless Advanced Selectors are enabled below.";
+				typeName = "STRING";
+				defaultValue = "'MMC_main_smartphone'";
+				expression = "_this setVariable ['%s', _value, true];";
+
+				class Values {
+					class Smartphone {name = "Smartphone"; value = QGVAR(smartphone);};
+					class RuggedBlack {name = "Rugged Tablet (Black)"; value = QGVAR(ruggedTabletBlack);};
+					class RuggedGreen {name = "Rugged Tablet (Green)"; value = QGVAR(ruggedTabletGreen);};
+					class RuggedSand {name = "Rugged Tablet (Sand)"; value = QGVAR(ruggedTabletSand);};
+					class Tablet {name = "Tablet"; value = QGVAR(tablet);};
+				};
+			};
+
+			class GVAR(mobileProfileIdentityCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Identity and Mail";
+				description = "Defines how this device profile appears to Mail, Messenger, and the mobile lock screen.";
+			};
+
+			class GVAR(mobileProfileEmail): Edit {
+				property = QGVAR(mobileProfileEmail);
+				displayName = "E-Mail Address";
+				tooltip = "Primary mobile e-mail address for this profile. Leave empty to use PLAYERNAME@mmcsystems.com or the configured Player E-Mail Domain.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mobileProfileEmailDomain): Edit {
+				property = QGVAR(mobileProfileEmailDomain);
+				displayName = "Player E-Mail Domain";
+				tooltip = "Optional domain used when E-Mail Address is empty, e.g. @aaf.ass or ion.com. The actual address becomes PLAYERNAME@domain.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mobileProfileAliases): Edit {
+				property = QGVAR(mobileProfileAliases);
+				displayName = "Link E-Mail to Profile";
+				tooltip = "Optional comma-separated e-mail addresses linked to the same mobile profile, e.g. overlord@mmcsystems.com,bravo1-4@aaf.ass.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mobileLockCode): Edit {
+				property = QGVAR(mobileLockCode);
+				displayName = "Lock Code";
+				tooltip = "Numeric code required on the mobile lock screen for devices matching this profile. Leave empty to let any entry, including no entry, unlock the device.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(hackFailureCode): Edit {
+				property = QGVAR(hackFailureCode);
+				displayName = "On Hack Failed";
+				tooltip = "Optional SQF executed on the server after a hack against a device using this profile fails. Params: [target, hacker, mode, username, user, lockoutUntil, lockoutDuration, source].";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerName): Edit {
+				property = QGVAR(messengerName);
+				displayName = "Messenger Username";
+				tooltip = "Display name shown in Messenger for devices using this profile. Leave empty to use the player or synced unit name.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mobileProfileAppearanceCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Appearance";
+				description = "Sets the profile's default mobile look. Synced Layout modules can override this with full layout presets or custom colors.";
+			};
+
+			class GVAR(mobileProfileTheme): Combo {
+				property = QGVAR(mobileProfileTheme);
+				displayName = "Theme";
+				tooltip = "Preset theme for users matching this mobile profile. A synced Layout module can override this with custom colors/background.";
+				typeName = "STRING";
+				defaultValue = "'default'";
+				expression = "_this setVariable ['%s', _value, true];";
+
+				class Values {
+					class Default {name = "Default"; value = "default";};
+					class NATO {name = "NATO"; value = "nato";};
+					class CSAT {name = "CSAT"; value = "csat";};
+					class AAF {name = "AAF"; value = "aaf";};
+				};
+			};
+
+			class GVAR(mobileProfileAppsCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Apps";
+				description = "Controls visible standard apps. Sync MMC: Add Custom App modules here for scripted custom apps.";
+			};
+
+			class GVAR(appFilesEnabled): Checkbox {
+				property = QGVAR(appFilesEnabled);
+				displayName = "Files App";
+				tooltip = "If disabled, the Files app is hidden for players matching this profile.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(appMailEnabled): Checkbox {
+				property = QGVAR(appMailEnabled);
+				displayName = "Mail App";
+				tooltip = "If disabled, the Mail app is hidden for players matching this profile.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(appMessagesEnabled): Checkbox {
+				property = QGVAR(appMessagesEnabled);
+				displayName = "Messenger App";
+				tooltip = "If disabled, the Messenger app is hidden for players matching this profile.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(appNotesEnabled): Checkbox {
+				property = QGVAR(appNotesEnabled);
+				displayName = "Notes App";
+				tooltip = "If disabled, the Notes app is hidden for players matching this profile.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(mobileProfileAdvancedCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Advanced Matching";
+				description = "Enable these fields only for broad or rule-based profiles. With no synced units and this disabled, the profile intentionally matches nobody.";
+			};
+
+			class GVAR(mobileProfileUseAdvancedSelectors): Checkbox {
+				property = QGVAR(mobileProfileUseAdvancedSelectors);
+				displayName = "Use Advanced Selectors";
+				tooltip = "Enable rule-based matching by side, faction, UID, unit class, item class, device id, and similar selectors. Leave disabled for normal synced-unit profiles.";
+				typeName = "BOOL";
+				defaultValue = "false";
+				expression = "_this setVariable ['%s', _value, true];";
 			};
 
 			class GVAR(mobileProfileId): Edit {
 				property = QGVAR(mobileProfileId);
 				displayName = "Profile ID";
-				tooltip = "Unique script-safe profile id. If another profile uses the same id, the later one replaces it.";
+				tooltip = "Optional script-safe profile id. Leave empty for an automatic id. If another profile uses the same id, the later one replaces it.";
 				typeName = "STRING";
-				defaultValue = "'mobile_profile'";
+				defaultValue = "''";
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
 			class GVAR(mobileProfilePriority): Edit {
 				property = QGVAR(mobileProfilePriority);
 				displayName = "Priority";
-				tooltip = "Profiles stack from low to high priority. Use higher values for more specific role or UID profiles.";
+				tooltip = "Profiles stack from low to high priority. Synced-unit profiles default high enough to override broad fallback profiles.";
 				typeName = "NUMBER";
-				defaultValue = "0";
+				defaultValue = "100";
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
@@ -403,7 +597,7 @@ class CfgVehicles {
 			class GVAR(mobileProfileSide): Combo {
 				property = QGVAR(mobileProfileSide);
 				displayName = "Side";
-				tooltip = "Optional side selector. Leave on Any to allow all sides that match the other selector fields.";
+				tooltip = "Optional side selector. Leave on Any to allow all sides that match the other advanced selector fields.";
 				typeName = "STRING";
 				defaultValue = "''";
 				expression = "_this setVariable ['%s', _value, true];";
@@ -415,72 +609,6 @@ class CfgVehicles {
 					class Independent {name = "Independent"; value = "guer";};
 					class Civilian {name = "Civilian"; value = "civ";};
 				};
-			};
-
-			class GVAR(mobileProfileIdentityCategory) {
-				data = "AttributeSystemSubcategory";
-				control = "SubCategory";
-				displayName = "Identity";
-				description = "";
-			};
-
-			class GVAR(mobileProfileTheme): Combo {
-				property = QGVAR(mobileProfileTheme);
-				displayName = "Theme";
-				tooltip = "Preset theme for users matching this mobile profile. A synced Layout module can override this with custom colors/background.";
-				typeName = "STRING";
-				defaultValue = "'default'";
-				expression = "_this setVariable ['%s', _value, true];";
-
-				class Values {
-					class Default {name = "Default"; value = "default";};
-					class NATO {name = "NATO"; value = "nato";};
-					class CSAT {name = "CSAT"; value = "csat";};
-					class AAF {name = "AAF"; value = "aaf";};
-				};
-			};
-
-			class GVAR(mobileProfileAliases): Edit {
-				property = QGVAR(mobileProfileAliases);
-				displayName = "E-Mail Aliases";
-				tooltip = "Optional comma-separated e-mail addresses added to the matching player's mobile account.";
-				typeName = "STRING";
-				defaultValue = "''";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(mobileProfileEmailDomain): Edit {
-				property = QGVAR(mobileProfileEmailDomain);
-				displayName = "Player E-Mail Domain";
-				tooltip = "Optional domain used when a matching player's primary e-mail is generated automatically, e.g. @aaf.ass or ion.com. Explicit e-mail addresses still override this.";
-				typeName = "STRING";
-				defaultValue = "''";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(mobileLockCode): Edit {
-				property = QGVAR(mobileLockCode);
-				displayName = "Lock Code";
-				tooltip = "Numeric code required on the mobile lock screen for devices matching this profile. Leave empty to let any entry, including no entry, unlock the device.";
-				typeName = "STRING";
-				defaultValue = "''";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(messengerName): Edit {
-				property = QGVAR(messengerName);
-				displayName = "Messenger Username";
-				tooltip = "Display name shown in Messenger for devices using this profile. Leave empty to use the player or synced unit name.";
-				typeName = "STRING";
-				defaultValue = "''";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(mobileProfileSelectorsCategory) {
-				data = "AttributeSystemSubcategory";
-				control = "SubCategory";
-				displayName = "Selectors";
-				description = "";
 			};
 
 			class GVAR(mobileProfileItemClasses): Edit {
@@ -555,86 +683,34 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
-			class GVAR(mobileProfileAppsCategory) {
-				data = "AttributeSystemSubcategory";
-				control = "SubCategory";
-				displayName = "Apps";
-				description = "";
-			};
-
-			class GVAR(mobileProfileAppScripts): Edit {
-				property = QGVAR(mobileProfileAppScripts);
-				displayName = "Custom App Script Files";
-				tooltip = "Optional comma-separated mission or mod SQF files. Scripts are called locally with params ['_device', '_player', '_profile'] and should add custom apps with MMC_fnc_addApp.";
-				typeName = "STRING";
-				defaultValue = "''";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(appFilesEnabled): Checkbox {
-				property = QGVAR(appFilesEnabled);
-				displayName = "Files App";
-				tooltip = "If disabled, the Files app is hidden for players matching this profile.";
-				typeName = "BOOL";
-				defaultValue = "true";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(appMailEnabled): Checkbox {
-				property = QGVAR(appMailEnabled);
-				displayName = "Mail App";
-				tooltip = "If disabled, the Mail app is hidden for players matching this profile.";
-				typeName = "BOOL";
-				defaultValue = "true";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(appMessagesEnabled): Checkbox {
-				property = QGVAR(appMessagesEnabled);
-				displayName = "Messenger App";
-				tooltip = "If disabled, the Messenger app is hidden for players matching this profile.";
-				typeName = "BOOL";
-				defaultValue = "true";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
-			class GVAR(appNotesEnabled): Checkbox {
-				property = QGVAR(appNotesEnabled);
-				displayName = "Notes App";
-				tooltip = "If disabled, the Notes app is hidden for players matching this profile.";
-				typeName = "BOOL";
-				defaultValue = "true";
-				expression = "_this setVariable ['%s', _value, true];";
-			};
-
 			class ModuleDescription: ModuleDescription {};
 		};
 
 		class ModuleDescription: ModuleDescription {
-			description = "Registers a PvP-safe mobile profile for arsenal/personal or picked-up MMC mobile devices. Sync Layout, Modify Desktop, Add Text File, Add Picture, Add Audio, or Add Mail modules to enrich this profile.";
+			description = "Registers one MMC mobile profile. Sync units for normal slot assignment, or enable Advanced Selectors for side, faction, UID, item, or source rules. Sync content modules to enrich this profile.";
 			sync[] = {"LocationArea_F"};
 
 			class LocationArea_F {
-				description[] = {"Optionally synchronise Layout, Modify Desktop, Add Text File, Add Picture, Add Audio, or Add Mail modules to this module."};
+				description[] = {"Synchronise playable/AI units for assignment, and optionally synchronise Layout, Modify Desktop, Add Text File, Add Picture, Add Audio, Add Mail, Add Note, Add Messenger Conversation, Add Contact, or Add Custom App modules."};
 				position = 0;
 				direction = 0;
 				optional = 1;
 				duplicate = 1;
-				synced[] = {QGVAR(customLayout), QGVAR(modifyDesktop), QGVAR(addTextFile), QGVAR(addPicture), QGVAR(addAudio), QGVAR(addMail)};
+				synced[] = {"AnyBrain", QGVAR(customLayout), QGVAR(modifyDesktop), QGVAR(addTextFile), QGVAR(addPicture), QGVAR(addAudio), QGVAR(addMail), QGVAR(addNote), QGVAR(addMessengerConversation), QGVAR(addContact), QGVAR(addCustomApp)};
 			};
 		};
 	};
 
 	class GVAR(assignMobileProfile): Module_F {
 		category = QGVAR(Modules);
-		displayName = "Mobile: Assign Profile";
+		displayName = "Mobile: Assign Profile (Legacy)";
 		function = QFUNC(assignMobileProfileModule);
 		functionPriority = 20;
 		isDisposable = 0;
 		is3DEN = 1;
 		isGlobal = 0;
 		isTriggerActivated = 0;
-		scope = 2;
+		scope = 1;
 
 		class Attributes: AttributesBase {
 			class GVAR(assignMobileProfileDeviceCategory) {
@@ -713,6 +789,15 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
+			class GVAR(hackFailureCode): Edit {
+				property = QGVAR(hackFailureCode);
+				displayName = "On Hack Failed";
+				tooltip = "Optional SQF executed on the server after a hack against a device using this assigned profile fails. Params: [target, hacker, mode, username, user, lockoutUntil, lockoutDuration, source].";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
 			class GVAR(messengerName): Edit {
 				property = QGVAR(messengerName);
 				displayName = "Messenger Username";
@@ -749,16 +834,7 @@ class CfgVehicles {
 				data = "AttributeSystemSubcategory";
 				control = "SubCategory";
 				displayName = "Apps";
-				description = "";
-			};
-
-			class GVAR(mobileProfileAppScripts): Edit {
-				property = QGVAR(mobileProfileAppScripts);
-				displayName = "Custom App Script Files";
-				tooltip = "Optional comma-separated mission or mod SQF files. Scripts are called locally with params ['_device', '_player', '_profile'] and should add custom apps with MMC_fnc_addApp.";
-				typeName = "STRING";
-				defaultValue = "''";
-				expression = "_this setVariable ['%s', _value, true];";
+				description = "Controls visible standard apps. Sync MMC: Add Custom App modules here for scripted custom apps.";
 			};
 
 			class GVAR(appFilesEnabled): Checkbox {
@@ -826,7 +902,7 @@ class CfgVehicles {
 		};
 
 		class ModuleDescription: ModuleDescription {
-			description = "Sync playable or AI units to assign their personal MMC mobile profile. Sync Layout, Modify Desktop, Add Text File, Add Picture, Add Audio, or Add Mail modules to enrich that profile.";
+			description = "Sync playable or AI units to assign their personal MMC mobile profile. Sync Layout, Modify Desktop, Add Text File, Add Picture, Add Audio, Add Mail, Add Note, Add Messenger Conversation, or Add Custom App modules to enrich that profile.";
 			sync[] = {"LocationArea_F"};
 
 			class LocationArea_F {
@@ -835,7 +911,7 @@ class CfgVehicles {
 				direction = 0;
 				optional = 0;
 				duplicate = 1;
-				synced[] = {"AnyBrain", QGVAR(customLayout), QGVAR(modifyDesktop), QGVAR(addTextFile), QGVAR(addPicture), QGVAR(addAudio), QGVAR(addMail)};
+				synced[] = {"AnyBrain", QGVAR(customLayout), QGVAR(modifyDesktop), QGVAR(addTextFile), QGVAR(addPicture), QGVAR(addAudio), QGVAR(addMail), QGVAR(addNote), QGVAR(addMessengerConversation), QGVAR(addCustomApp)};
 			};
 		};
 	};
@@ -871,6 +947,22 @@ class CfgVehicles {
 				property = QGVAR(userPassword);
 				displayName = "Password";
 				tooltip = "Leave empty to allow login with an empty password field.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(addUserHackingCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Hacking";
+				description = "";
+			};
+
+			class GVAR(hackFailureCode): Edit {
+				property = QGVAR(hackFailureCode);
+				displayName = "On Hack Failed";
+				tooltip = "Optional SQF executed on the server after a hack against this user fails. Params: [target, hacker, mode, username, user, lockoutUntil, lockoutDuration, source].";
 				typeName = "STRING";
 				defaultValue = "''";
 				expression = "_this setVariable ['%s', _value, true];";
@@ -1008,6 +1100,86 @@ class CfgVehicles {
 				optional = 0;
 				duplicate = 1;
 				synced[] = {"AnyStaticObject", "AnyVehicle", QGVAR(registerComputer)};
+			};
+		};
+	};
+
+	class GVAR(addContact): Module_F {
+		category = QGVAR(Modules);
+		displayName = "MMC: Add Contact";
+		function = QFUNC(addContactModule);
+		functionPriority = 35;
+		isDisposable = 0;
+		is3DEN = 1;
+		isGlobal = 0;
+		isTriggerActivated = 0;
+		scope = 2;
+
+		class Attributes: AttributesBase {
+			class GVAR(addContactExplicitCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Explicit Contacts";
+				description = "";
+			};
+
+			class GVAR(contactAddSyncedContacts): Checkbox {
+				property = QGVAR(contactAddSyncedContacts);
+				displayName = "Add Synced Contacts";
+				tooltip = "If enabled, every synced contact-capable unit, Add User module, Mobile Profile module, or placed MMC device becomes an explicit Mail and Messenger contact for the others synced here.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(addContactDiscoveryCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Side Discovery";
+				description = "";
+			};
+
+			class GVAR(contactShowSideContacts): Checkbox {
+				property = QGVAR(contactShowSideContacts);
+				displayName = "Show Same-Side Contacts";
+				tooltip = "If enabled, users matched by this module also see all Mail and Messenger contacts on their own side.";
+				typeName = "BOOL";
+				defaultValue = "false";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(contactShowFriendlyContacts): Checkbox {
+				property = QGVAR(contactShowFriendlyContacts);
+				displayName = "Show Friendly-Side Contacts";
+				tooltip = "If enabled, users matched by this module also see Mail and Messenger contacts from friendly sides. This implies same-side visibility.";
+				typeName = "BOOL";
+				defaultValue = "false";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(contactExcludeCivilians): Checkbox {
+				property = QGVAR(contactExcludeCivilians);
+				displayName = "Exclude Civilians";
+				tooltip = "If enabled, civilian contacts are hidden from non-civilian users when friendly-side discovery is active. Explicit synced contacts still stay visible.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class ModuleDescription: ModuleDescription {};
+		};
+
+		class ModuleDescription: ModuleDescription {
+			description = "Creates explicit Mail address book and Messenger contacts between synced playable units, Add User modules, Mobile Profile modules, or placed MMC devices. Optional toggles can also enable same-side or friendly-side discovery for matched users.";
+			sync[] = {"LocationArea_F"};
+
+			class LocationArea_F {
+				description[] = {"Synchronise playable units, Add User modules, Mobile Profile modules, assigned mobile profiles, or placed MMC mobile/computer objects."};
+				position = 0;
+				direction = 0;
+				optional = 0;
+				duplicate = 1;
+				synced[] = {"CAManBase", "AnyStaticObject", "AnyVehicle", QGVAR(addUser), QGVAR(mobileProfile), QGVAR(assignMobileProfile)};
 			};
 		};
 	};
@@ -1310,6 +1482,15 @@ class CfgVehicles {
 				expression = "_this setVariable ['%s', _value, true];";
 			};
 
+			class GVAR(fileScript): Edit {
+				property = QGVAR(fileScript);
+				displayName = "Building Block Script";
+				tooltip = "Optional SQF file called when this text file is opened. The script can use MMC_fnc_addApp... building blocks and receives [computer, activeUser, app, display, file]. Leave empty for normal text.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
 			class ModuleDescription: ModuleDescription {};
 		};
 
@@ -1450,6 +1631,61 @@ class CfgVehicles {
 				optional = 0;
 				duplicate = 1;
 				synced[] = {QGVAR(registerComputer), "AnyStaticObject", "AnyVehicle", QGVAR(addUser), QGVAR(mobileProfile), QGVAR(assignMobileProfile)};
+			};
+		};
+	};
+
+	class GVAR(addCustomApp): Module_F {
+		category = QGVAR(Modules);
+		displayName = "MMC: Add Custom App";
+		function = QFUNC(addCustomAppModule);
+		functionPriority = 35;
+		isDisposable = 0;
+		is3DEN = 1;
+		isGlobal = 0;
+		isTriggerActivated = 0;
+		scope = 2;
+
+		class Attributes: AttributesBase {
+			class GVAR(customAppCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Custom App";
+				description = "";
+			};
+
+			class GVAR(customAppScript): Edit {
+				property = QGVAR(customAppScript);
+				displayName = "Script File";
+				tooltip = "Mission or mod SQF file. The script is called locally with [computerOrDevice, player, profileOrConfig] and should add apps with MMC_fnc_addApp.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(customAppPriority): Edit {
+				property = QGVAR(customAppPriority);
+				displayName = "Priority";
+				tooltip = "Lower numbers appear earlier in the launcher. Apps with the same priority keep their registration order.";
+				typeName = "NUMBER";
+				defaultValue = "100";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class ModuleDescription: ModuleDescription {};
+		};
+
+		class ModuleDescription: ModuleDescription {
+			description = "Sync Register Computer modules, registered computer objects, placed MMC mobile devices, or Mobile Profile modules to add a scripted custom app.";
+			sync[] = {"LocationArea_F"};
+
+			class LocationArea_F {
+				description[] = {"Synchronise one or more Register Computer modules, registered MMC computer objects, placed MMC mobile devices, or Mobile Profile modules."};
+				position = 0;
+				direction = 0;
+				optional = 0;
+				duplicate = 1;
+				synced[] = {QGVAR(registerComputer), "AnyStaticObject", "AnyVehicle", QGVAR(mobileProfile), QGVAR(assignMobileProfile)};
 			};
 		};
 	};
@@ -1616,6 +1852,206 @@ class CfgVehicles {
 
 			class LocationArea_F {
 				description[] = {"Synchronise any Add User module, Mobile Profile module, Register Computer module, or registered MMC computer object."};
+				position = 0;
+				direction = 0;
+				optional = 0;
+				duplicate = 1;
+				synced[] = {QGVAR(registerComputer), "AnyStaticObject", "AnyVehicle", QGVAR(addUser), QGVAR(mobileProfile), QGVAR(assignMobileProfile)};
+			};
+		};
+	};
+
+	class GVAR(addMessengerConversation): Module_F {
+		category = QGVAR(Modules);
+		displayName = "MMC: Add Messenger Conversation";
+		function = QFUNC(addMessengerConversationModule);
+		functionPriority = 31;
+		isDisposable = 0;
+		is3DEN = 1;
+		isGlobal = 0;
+		isTriggerActivated = 0;
+		scope = 2;
+
+		class Attributes: AttributesBase {
+			class GVAR(messengerDeliveryCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Conversation";
+				description = "";
+			};
+
+			class GVAR(messengerDirection): Combo {
+				property = QGVAR(messengerDirection);
+				displayName = "Direction";
+				tooltip = "Received means the synced user/profile/device received the message. Sent means it was sent by that synced user/profile/device.";
+				typeName = "STRING";
+				defaultValue = "'received'";
+				expression = "_this setVariable ['%s', _value, true];";
+
+				class Values {
+					class Received {name = "Received by Synced User"; value = "received";};
+					class Sent {name = "Sent by Synced User"; value = "sent";};
+				};
+			};
+
+			class GVAR(messengerDate): Edit {
+				property = QGVAR(messengerDate);
+				displayName = "Date";
+				tooltip = "Message date in YYYY-MM-DD format. Leave empty or enter an invalid value to use the current mission date.";
+				typeName = "STRING";
+				defaultValue = "'2026-01-01'";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerTime): Edit {
+				property = QGVAR(messengerTime);
+				displayName = "Time";
+				tooltip = "Message time in HH:MM format. Leave empty or enter an invalid value to use the current mission time.";
+				typeName = "STRING";
+				defaultValue = "'00:00'";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerContactCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Counterpart";
+				description = "";
+			};
+
+			class GVAR(messengerCounterpartName): Edit {
+				property = QGVAR(messengerCounterpartName);
+				displayName = "Messenger Name";
+				tooltip = "Display name for the other participant. If E-Mail or Username matches an existing MMC identity, that identity will share the same conversation history.";
+				typeName = "STRING";
+				defaultValue = "'Unknown Contact'";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerCounterpartEmail): Edit {
+				property = QGVAR(messengerCounterpartEmail);
+				displayName = "E-Mail Match";
+				tooltip = "Optional e-mail address used to link this entry to an existing MMC user/profile.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerCounterpartUsername): Edit {
+				property = QGVAR(messengerCounterpartUsername);
+				displayName = "Username Match";
+				tooltip = "Optional username used to link this entry to an existing MMC user/profile.";
+				typeName = "STRING";
+				defaultValue = "''";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerReadStateCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Read State";
+				description = "";
+			};
+
+			class GVAR(messengerSenderRead): Checkbox {
+				property = QGVAR(messengerSenderRead);
+				displayName = "Sender Read";
+				tooltip = "Marks the sender side of this pre-authored message as already read.";
+				typeName = "BOOL";
+				defaultValue = "true";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerRecipientRead): Checkbox {
+				property = QGVAR(messengerRecipientRead);
+				displayName = "Recipient Read";
+				tooltip = "Marks the recipient side of this pre-authored message as already read. Leave disabled to create unread mission-flair messages.";
+				typeName = "BOOL";
+				defaultValue = "false";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(messengerContentCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Content";
+				description = "";
+			};
+
+			class GVAR(messengerBody): Edit {
+				property = QGVAR(messengerBody);
+				displayName = "Message";
+				tooltip = "Plain text message body. Use Shift + Enter in the in-game Messenger composer for line breaks.";
+				typeName = "STRING";
+				control = "EditMulti5";
+				defaultValue = "'Message body goes here.'";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class ModuleDescription: ModuleDescription {};
+		};
+
+		class ModuleDescription: ModuleDescription {
+			description = "Sync Add User or Mobile Profile modules to add pre-authored Messenger messages. Sync Register Computer modules or registered computer/device objects to seed messages for their configured users.";
+			sync[] = {"LocationArea_F"};
+
+			class LocationArea_F {
+				description[] = {"Synchronise any Add User module, Mobile Profile module, Register Computer module, or registered MMC computer/mobile device object."};
+				position = 0;
+				direction = 0;
+				optional = 0;
+				duplicate = 1;
+				synced[] = {QGVAR(registerComputer), "AnyStaticObject", "AnyVehicle", QGVAR(addUser), QGVAR(mobileProfile), QGVAR(assignMobileProfile)};
+			};
+		};
+	};
+
+	class GVAR(addNote): Module_F {
+		category = QGVAR(Modules);
+		displayName = "MMC: Add Note";
+		function = QFUNC(addNoteModule);
+		functionPriority = 31;
+		isDisposable = 0;
+		is3DEN = 1;
+		isGlobal = 0;
+		isTriggerActivated = 0;
+		scope = 2;
+
+		class Attributes: AttributesBase {
+			class GVAR(noteContentCategory) {
+				data = "AttributeSystemSubcategory";
+				control = "SubCategory";
+				displayName = "Note";
+				description = "";
+			};
+
+			class GVAR(noteTitle): Edit {
+				property = QGVAR(noteTitle);
+				displayName = "Name";
+				typeName = "STRING";
+				defaultValue = "'Personal Note'";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class GVAR(noteBody): Edit {
+				property = QGVAR(noteBody);
+				displayName = "Note";
+				tooltip = "Initial note body. Users can edit and save it in the Notes app.";
+				typeName = "STRING";
+				control = "EditMulti5";
+				defaultValue = "'Mission note goes here.'";
+				expression = "_this setVariable ['%s', _value, true];";
+			};
+
+			class ModuleDescription: ModuleDescription {};
+		};
+
+		class ModuleDescription: ModuleDescription {
+			description = "Sync Add User or Mobile Profile modules to add a note to a specific profile/user. Sync Register Computer modules or registered computer/device objects to add a shared device note.";
+			sync[] = {"LocationArea_F"};
+
+			class LocationArea_F {
+				description[] = {"Synchronise any Add User module, Mobile Profile module, Register Computer module, or registered MMC computer/mobile device object."};
 				position = 0;
 				direction = 0;
 				optional = 0;

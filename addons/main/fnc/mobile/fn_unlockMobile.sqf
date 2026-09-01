@@ -24,7 +24,7 @@ private _onlyDigits = {
 	toString ((toArray _value) select {_x in _digits})
 };
 
-private _expected = [_display getVariable [QGVAR(mobileLockCode), missionNamespace getVariable [QGVAR(mobileLockCode), ""]]] call _onlyDigits;
+private _expected = [_display getVariable [QGVAR(mobileLockCode), ""]] call _onlyDigits;
 private _input = if (_display getVariable [QGVAR(passwordVisible), false]) then {
 	ctrlText (_display displayCtrl IDC_MMC_LOGIN_PASSWORD_VISIBLE)
 } else {

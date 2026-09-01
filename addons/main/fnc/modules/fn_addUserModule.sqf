@@ -60,6 +60,7 @@ if (_messengerSide isEqualTo "") then {
 };
 private _disabledApps = [_logic] call FUNC(getDisabledAppsFromConfig);
 private _addressBook = [_logic getVariable [QGVAR(addressBook), ""]] call FUNC(normalizeAddressBook);
+private _hackFailureCode = [_logic getVariable [QGVAR(hackFailureCode), ""]] call CBA_fnc_trim;
 
 private _legacyBackgroundCustom = _logic getVariable [QGVAR(userBackgroundCustom), ""];
 if (_legacyBackgroundCustom isNotEqualTo "" && {count _customLayout == 0}) then {
@@ -82,6 +83,7 @@ private _userConfig = createHashMapFromArray [
 	["side", _messengerSide],
 	["messengerSide", _messengerSide],
 	["addressBook", _addressBook],
+	["hackFailureCode", _hackFailureCode],
 	["scope", "pending"],
 	["disabledApps", _disabledApps]
 ];
@@ -114,6 +116,11 @@ if (_computerObjects isEqualTo []) then {
 _userConfig set ["scope", _scope];
 _logic setVariable [QGVAR(userConfig), _userConfig, true];
 
+private _pendingMails = _logic getVariable [QGVAR(pendingMails), []];
+if !(_pendingMails isEqualType []) then {
+	_pendingMails = [];
+};
+
 if (_scope isEqualTo "global") then {
 	if !(GVAR(pendingGlobalUsers) isEqualType []) then {
 		GVAR(pendingGlobalUsers) = [];
@@ -128,14 +135,50 @@ if (_scope isEqualTo "global") then {
 };
 
 {
-	if (!isNull _x) then {
-		[_x, _username, _password, _email, _theme, _customLayout, _scope, _disabledApps, createHashMapFromArray [
+	private _computer = _x;
+	if (!isNull _computer) then {
+		private _addedUser = [_computer, _username, _password, _email, _theme, _customLayout, _scope, _disabledApps, createHashMapFromArray [
 			["displayName", _messengerName],
 			["messengerName", _messengerName],
 			["side", _messengerSide],
 			["messengerSide", _messengerSide],
-			["addressBook", _addressBook]
+			["addressBook", _addressBook],
+			["hackFailureCode", _hackFailureCode]
 		]] call FUNC(addUser);
+		if (_addedUser && {_pendingMails isNotEqualTo []}) then {
+			{
+				if (_x isEqualType createHashMap) then {
+					private _sourceKey = _x getOrDefault ["sourceModule", ""];
+					private _seeded = [
+						_computer,
+						_username,
+						_x getOrDefault ["direction", "inbox"],
+						_x getOrDefault ["counterpart", "sender@mmc.local"],
+						_x getOrDefault ["cc", ""],
+						_x getOrDefault ["subject", "Mission Update"],
+						_x getOrDefault ["body", "Mail body goes here."],
+						_x getOrDefault ["date", ""],
+						_x getOrDefault ["time", ""],
+						_x getOrDefault ["attachment", ""],
+						_x getOrDefault ["attachmentDescription", ""],
+						_x getOrDefault ["recipientRead", false],
+						_x getOrDefault ["senderRead", true],
+						_x getOrDefault ["ccRead", false],
+						_sourceKey,
+						false
+					] call FUNC(seedMail);
+
+					["Modules", "Add User applied queued mail", createHashMapFromArray [
+						["userModule", _logic],
+						["computer", _computer],
+						["username", _username],
+						["sourceKey", _sourceKey],
+						["subject", _x getOrDefault ["subject", ""]],
+						["seeded", _seeded]
+					]] call FUNC(debugLog);
+				};
+			} forEach _pendingMails;
+		};
 	};
 } forEach _computerObjects;
 

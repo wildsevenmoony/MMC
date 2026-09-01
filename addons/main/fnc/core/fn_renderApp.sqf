@@ -374,14 +374,77 @@ switch (_app) do {
 			_y = _y + 0.07;
 
 			if (_type isEqualTo "text") then {
-				private _text = _display ctrlCreate ["RscStructuredText", [_display] call FUNC(nextDynamicIdc), _group];
-				_text ctrlSetPosition [0.012, _y, _contentW - 0.024, 0.1];
-				_text ctrlSetStructuredText parseText ([_file getOrDefault ["content", ""]] call FUNC(normalizeStructuredText));
-				private _textH = 0.1 max ((ctrlTextHeight _text) + 0.02);
-				_text ctrlSetPosition [0.012, _y, _contentW - 0.024, _textH];
-				_text ctrlCommit 0;
-				_controls pushBack _text;
-				_y = _y + _textH + 0.02;
+				private _script = [_file getOrDefault ["script", _file getOrDefault ["builderScript", ""]]] call CBA_fnc_trim;
+				if (_script isEqualTo "") then {
+					private _text = _display ctrlCreate ["RscStructuredText", [_display] call FUNC(nextDynamicIdc), _group];
+					_text ctrlSetPosition [0.012, _y, _contentW - 0.024, 0.1];
+					_text ctrlSetStructuredText parseText ([_file getOrDefault ["content", ""]] call FUNC(normalizeStructuredText));
+					private _textH = 0.1 max ((ctrlTextHeight _text) + 0.02);
+					_text ctrlSetPosition [0.012, _y, _contentW - 0.024, _textH];
+					_text ctrlCommit 0;
+					_controls pushBack _text;
+					_y = _y + _textH + 0.02;
+				} else {
+					private _fileApp = createHashMapFromArray [
+						["id", format ["file:%1", _file getOrDefault ["name", "text"]]],
+						["label", [_file] call FUNC(getFileDisplayName)],
+						["source", "textFile"],
+						["file", _file],
+						["refreshAfterAction", false]
+					];
+					private _scriptSource = preprocessFileLineNumbers _script;
+					_display setVariable [QGVAR(customActionControls), _controls];
+					_display setVariable [QGVAR(appControlMap), createHashMap];
+
+					uiNamespace setVariable [QGVAR(appBuilderDisplay), _display];
+					uiNamespace setVariable [QGVAR(appBuilderComputer), _computer];
+					uiNamespace setVariable [QGVAR(appBuilderUser), _activeUser];
+					uiNamespace setVariable [QGVAR(appBuilderApp), _fileApp];
+					uiNamespace setVariable [QGVAR(appBuilderGroup), _group];
+					uiNamespace setVariable [QGVAR(appBuilderY), _y];
+
+					["Files", "Rendering scripted text file", createHashMapFromArray [
+						["computer", _computer],
+						["user", _activeUser getOrDefault ["username", ""]],
+						["file", _file getOrDefault ["name", ""]],
+						["script", _script]
+					]] call FUNC(debugLog);
+
+					if (_scriptSource isEqualTo "") then {
+						[
+							format [
+								"<t color='#ff9f9f'>Could not load text file script:</t><br/>%1<br/><br/>%2",
+								_script,
+								[_file getOrDefault ["content", ""]] call FUNC(normalizeStructuredText)
+							]
+						] call FUNC(addAppStructuredText);
+					} else {
+						private _scriptCode = compile _scriptSource;
+						private _result = [_computer, _activeUser, _fileApp, _display, _file] call _scriptCode;
+						if (!isNil "_result") then {
+							if (_result isEqualType "") then {
+								if (_result isNotEqualTo "") then {
+									[_result] call FUNC(addAppStructuredText);
+								};
+							} else {
+								if (_result isEqualType []) then {
+									[_result] call FUNC(runAppBuilderContent);
+								};
+							};
+						};
+					};
+
+					_y = (uiNamespace getVariable [QGVAR(appBuilderY), _y]) + 0.02;
+
+					uiNamespace setVariable [QGVAR(appBuilderDisplay), displayNull];
+					uiNamespace setVariable [QGVAR(appBuilderComputer), objNull];
+					uiNamespace setVariable [QGVAR(appBuilderUser), createHashMap];
+					uiNamespace setVariable [QGVAR(appBuilderApp), createHashMap];
+					uiNamespace setVariable [QGVAR(appBuilderGroup), controlNull];
+					uiNamespace setVariable [QGVAR(appBuilderY), 0];
+
+					_controls = _display getVariable [QGVAR(customActionControls), _controls];
+				};
 			} else {
 				if (_type isEqualTo "picture") then {
 					private _image = _display ctrlCreate ["RscPictureKeepAspect", [_display] call FUNC(nextDynamicIdc), _group];

@@ -59,5 +59,9 @@ createHashMapFromArray [
 	["user", _user],
 	["username", _username],
 	["email", _user getOrDefault ["email", ""]],
+	["profileIds", _user getOrDefault ["mobileProfileIds", _user getOrDefault ["profileIds", []]]],
+	["unitNetIds", _user getOrDefault ["unitNetIds", []]],
+	["unitVars", _user getOrDefault ["unitVars", []]],
+	["deviceIds", _user getOrDefault ["deviceIds", _data getOrDefault ["deviceIds", _data getOrDefault ["deviceId", []]]]],
 	["isMobile", _object getVariable [QGVAR(isMobileComputer), false]]
 ]

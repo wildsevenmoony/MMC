@@ -72,7 +72,6 @@ if (isNull _objectUnderCursor || {!(_objectUnderCursor isKindOf "CAManBase")}) e
 			],
 			false
 		],
-		["EDIT", ["Custom App Script Files", "Optional comma-separated mission or mod SQF files that add custom apps with MMC_fnc_addApp."], "", false],
 		["CHECKBOX", ["Files App", "If unchecked, the Files app is hidden for this profile."], true, false],
 		["CHECKBOX", ["Mail App", "If unchecked, the Mail app is hidden for this profile."], true, false],
 		["CHECKBOX", ["Messenger App", "If unchecked, the Messenger app is hidden for this profile."], true, false],
@@ -90,7 +89,6 @@ if (isNull _objectUnderCursor || {!(_objectUnderCursor isKindOf "CAManBase")}) e
 			"_messengerName",
 			"_messengerSide",
 			"_theme",
-			"_appScriptsText",
 			"_filesEnabled",
 			"_mailEnabled",
 			"_messagesEnabled",
@@ -150,8 +148,7 @@ if (isNull _objectUnderCursor || {!(_objectUnderCursor isKindOf "CAManBase")}) e
 			["messengerName", _messengerName],
 			["side", _messengerSide],
 			["messengerSide", _messengerSide],
-			["disabledApps", _disabledApps],
-			["appScripts", [_appScriptsText] call _splitList]
+			["disabledApps", _disabledApps]
 		];
 		_lockCode = [_lockCode] call CBA_fnc_trim;
 		if (_lockCode isNotEqualTo "") then {
@@ -193,7 +190,14 @@ if (isNull _objectUnderCursor || {!(_objectUnderCursor isKindOf "CAManBase")}) e
 		[_id, _profile] remoteExecCall [QFUNC(registerMobileProfile), 0, format [QGVAR(mobileProfile_%1), _id]];
 
 		if (_giveDevice && {_deviceClass isNotEqualTo ""}) then {
-			[_unit, _deviceClass] call FUNC(addMobileDeviceItemLocal);
+			[_unit, _deviceClass, _profile, true] call FUNC(assignProfileDeviceServer);
+		} else {
+			{
+				private _deviceType = [_x] call FUNC(getMobileDeviceType);
+				if (count _deviceType > 0) then {
+					[_unit, _x, _profile, false] call FUNC(assignProfileDeviceServer);
+				};
+			} forEach ((items _unit) + (assignedItems _unit));
 		};
 
 		["Zeus", "Assigned mobile profile", createHashMapFromArray [

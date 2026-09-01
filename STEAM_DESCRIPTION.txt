@@ -15,13 +15,14 @@ Mission makers can turn laptops, PCs, TVs, tablets, phones, or other objects int
 [*]Unique arsenal mobile items, so stolen or looted phones/tablets can keep their own data.
 [*]Phone-style mobile lock screen with numeric PIN, rotate support, and optional hacking.
 [*]Optional hacking with the MMC Intrusion Tool, timed ACE progress, and a word-likeness puzzle for desktop accounts or mobile lock codes.
-[*]Files app with text files, pictures, and audio files.
+[*]Per-target hacking failure hooks and configurable lockout timers.
+[*]Files app with text files, scripted text-file screens, pictures, and audio files.
 [*]Mail app with inbox, outbox, read state, reply, forward, CC, From identities, address book, notifications, and multi-file attachments.
 [*]Messenger app with side-filtered contacts, unread counts, latest-message previews, notifications, and device-to-device chat history.
 [*]Notes app with multiple note files, optional autosave, save/delete editing, and quick mail handoff.
 [*]Default, NATO, CSAT, and AAF themes, plus custom colors and desktop pictures through MMC: Layout.
 [*]In-world screen textures for supported laptop, PC, and TV objects.
-[*]Scripted custom apps with structured text, buttons, inputs, checkboxes, combo boxes, progress bars, boxes, lines, spacers, and live unit/UAV/vehicle camera feeds.
+[*]Scripted custom apps through MMC: Add Custom App, with structured text, buttons, inputs, checkboxes, combo boxes, progress bars, boxes, lines, spacers, and live unit/UAV/vehicle camera feeds.
 [/list]
 
 [b]Mission Maker Notes[/b]
@@ -29,26 +30,30 @@ Mission makers can turn laptops, PCs, TVs, tablets, phones, or other objects int
 [list]
 [*]Use MMC: Register Computer to make synced objects usable as computers.
 [*]Users can be added to specific computers or globally.
-[*]Text, picture, audio, and mail modules can sync to users, computers, Register Computer modules, or mobile profile modules.
+[*]Text, picture, audio, mail, note, Messenger conversation, contact, and custom app modules can sync to users, computers, Register Computer modules, or mobile profile modules.
 [*]MMC: Layout can sync to Register Computer modules, registered computers, or mobile profile modules. It controls theme, pre-login look, desktop picture, in-world screen texture use, and texture selections.
-[*]MMC: Modify Desktop and custom app scripts can be synced to computers or mobile profiles.
-[*]Mobile profiles can be created with Mobile: Assign Profile, Mobile: Profile, Zeus, or script. Profiles can match by synced unit, side, faction, UID, player name, unit variable, unit class, group, item class, or custom condition.
-[*]Mobile profiles can assign app visibility, theme, lock code, e-mail address, linked role addresses, Messenger name, Messenger side, files, mail, notes, desktop text, and custom apps.
+[*]MMC: Modify Desktop and MMC: Add Custom App can be synced to computers or mobile profiles.
+[*]Mobile profiles can be created with Mobile: Profile, Zeus, or script. Sync units for normal slot setup, or enable advanced selectors for side, faction, UID, player name, unit variable, unit class, group, item class, picked-up device source, or custom condition.
+[*]Mobile profiles can assign app visibility, theme, lock code, e-mail address, linked role addresses, Messenger name, files, mail, notes, seeded Messenger conversations, desktop text, and custom apps. The legacy Assign Profile module remains compatible with old missions but is hidden from new Eden placement.
 [*]Placed MMC device objects work as small configured devices and can be picked up as inventory items while preserving their configured data.
 [*]Included mobile item classes: [code]MMC_main_smartphone[/code], [code]MMC_main_ruggedTabletBlack[/code], [code]MMC_main_ruggedTabletGreen[/code], [code]MMC_main_ruggedTabletSand[/code], [code]MMC_main_tablet[/code].
 [*]By default the Hack option requires [code]MMC_main_hackingTool[/code]. Hacking can be disabled or tuned in CBA.
 [*]Desktop hacking only opens accounts linked to the hacked computer. Mobile hacking targets the active lock screen.
+[*]Register Computer, Add User, Mobile Profile, and placed MMC device attributes can run server-side SQF when a hack fails.
 [*]Linked mobile e-mail addresses appear in a From dropdown when composing mail.
 [*]Mail address books can save contacts manually, save addresses from opened mail, insert contacts as To or CC, and optionally list same-side or friendly-side player mail addresses.
-[*]Mission makers can seed address book entries through Add User modules or Zeus.
+[*]Mission makers can seed address book entries through Add User modules, Zeus, or MMC: Add Contact.
+[*]MMC: Add Contact creates mutual Mail and Messenger contacts between synced playable slots, users, mobile profiles, or placed MMC devices. It can also opt those users into same-side or friendly-side discovery.
 [*]The mail composer Files button opens an attachment picker for the active user's visible text, picture, and audio files. Received attachments are added to the recipient's file browser.
+[*]MMC: Add Note and MMC: Add Messenger Conversation seed mission-flair notes and chat history onto users, computers, placed mobile devices, or mobile profiles.
 [*]Messenger contacts can use custom callsigns through Messenger Username fields.
-[*]Messenger contacts are filtered by side. CBA settings can allow friendly sides and hide civilians. Desktop users use the Add User Messenger Side field; placed devices and mobile profiles have their own side settings.
+[*]Messenger contacts can be explicit through MMC: Add Contact or filtered by side. CBA settings remain as fallback for users without a contact module. Desktop users use the Add User Messenger Side field; placed devices and mobile profiles have their own side settings.
 [*]New mail and Messenger messages trigger ACE notifications. Mail notifications show the subject; Messenger notifications show only the sender. Sounds can be disabled in CBA.
 [*]Notes are saved on the active user account, so shared computers keep notes with the logged-in account.
 [*]Zeus operators can use ACE Zeus Actions > Computer to list all registered computers and open/start them remotely.
 [*]Enable CBA Debug Logging while testing to write MMC module, mobile profile, note, mail, and custom app diagnostics to the RPT.
 [*]Text fields support structured text. Use [code]\n[/code] or [code]<br/>[/code] for line breaks.
+[*]Text files can optionally use a Building Block Script, letting mission files render buttons, boxes, progress bars, custom controls, or camera feeds inside a file entry.
 [*]Picture textures should use valid Arma texture paths, preferably [code].paa[/code].
 [*]Audio playback supports attachable CfgSFX and CfgVehicles sound-source classnames from vanilla, loaded mods, or mission description.ext via MMC: Add Audio. Mission-folder audio should be defined as CfgSFX so it can follow the user and be stopped or replaced.
 [*]Video support is not included for now because it is not reliable enough inside the dialog.

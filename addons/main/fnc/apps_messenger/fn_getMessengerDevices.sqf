@@ -54,6 +54,9 @@ private _identityKey = {
 	""
 };
 private _ownDedupeKey = [_own] call _identityKey;
+private _contactSettings = [_current, _own getOrDefault ["user", createHashMap], _own] call FUNC(getContactSettings);
+private _hasContactRules = _contactSettings getOrDefault ["hasRules", false];
+private _explicitContactRefs = _contactSettings getOrDefault ["explicitRefs", []];
 
 private _computers = [] call FUNC(getRegisteredComputers);
 {
@@ -70,8 +73,16 @@ if (GVAR(mobileDevices) isEqualType createHashMap) then {
 	} forEach (keys GVAR(mobileDevices));
 };
 
-private _scope = missionNamespace getVariable [QGVAR(messengerScope), "ownSide"];
-private _excludeCivilians = missionNamespace getVariable [QGVAR(messengerExcludeCivilians), true];
+private _scope = if (_hasContactRules) then {
+	_contactSettings getOrDefault ["scope", "manual"]
+} else {
+	missionNamespace getVariable [QGVAR(messengerScope), "ownSide"]
+};
+private _excludeCivilians = if (_hasContactRules) then {
+	_contactSettings getOrDefault ["excludeCivilians", true]
+} else {
+	missionNamespace getVariable [QGVAR(messengerExcludeCivilians), true]
+};
 private _contacts = [];
 private _candidateIdentities = [];
 
@@ -109,7 +120,13 @@ private _candidateIdentities = [];
 	private _targetSideText = _identity getOrDefault ["side", ""];
 	private _targetSide = [_targetSideText] call _toSide;
 	private _dedupeKey = [_identity] call _identityKey;
-	private _allowed = _targetId isNotEqualTo "" && {_targetId isNotEqualTo _ownId} && {_dedupeKey isNotEqualTo ""} && {_dedupeKey isNotEqualTo _ownDedupeKey} && {_targetSideText isNotEqualTo "hidden"} && {_targetSide isNotEqualTo sideUnknown};
+	private _explicitAllowed = (_explicitContactRefs findIf {
+		[_identity, _x] call FUNC(contactIdentityMatchesRef)
+	}) >= 0;
+	private _allowed = _targetId isNotEqualTo "" && {_targetId isNotEqualTo _ownId} && {_dedupeKey isNotEqualTo ""} && {_dedupeKey isNotEqualTo _ownDedupeKey};
+	if (_allowed && {!_explicitAllowed}) then {
+		_allowed = _targetSideText isNotEqualTo "hidden" && {_targetSide isNotEqualTo sideUnknown};
+	};
 	if (_allowed && {!_isMobile && {((toLowerANSI _targetName) select [0, 8]) isEqualTo "terminal"}}) then {
 		_allowed = false;
 	};
@@ -123,15 +140,21 @@ private _candidateIdentities = [];
 		_allowed = false;
 	};
 
-	if (_allowed && {_excludeCivilians && {_ownSide isNotEqualTo civilian && {_targetSide isEqualTo civilian}}}) then {
+	if (_allowed && {!_explicitAllowed && {_excludeCivilians && {_ownSide isNotEqualTo civilian && {_targetSide isEqualTo civilian}}}}) then {
 		_allowed = false;
 	};
 
-	if (_allowed) then {
-		_allowed = if (_scope isEqualTo "friendly") then {
-			_ownSide isNotEqualTo sideUnknown && {(_ownSide getFriend _targetSide) >= 0.6}
-		} else {
-			_ownSide isNotEqualTo sideUnknown && {_ownSide isEqualTo _targetSide}
+	if (_allowed && {!_explicitAllowed}) then {
+		_allowed = switch (_scope) do {
+			case "friendly": {
+				_ownSide isNotEqualTo sideUnknown && {(_ownSide getFriend _targetSide) >= 0.6}
+			};
+			case "ownSide": {
+				_ownSide isNotEqualTo sideUnknown && {_ownSide isEqualTo _targetSide}
+			};
+			default {
+				false
+			};
 		};
 	};
 
@@ -175,6 +198,8 @@ if (_debugSignature isNotEqualTo (uiNamespace getVariable [QGVAR(lastMessengerCo
 		["candidateCount", count _candidateIdentities],
 		["visibleCount", count _contacts],
 		["scope", _scope],
+		["hasContactRules", _hasContactRules],
+		["explicitRefs", count _explicitContactRefs],
 		["excludeCivilians", _excludeCivilians],
 		["ownSide", str _ownSide],
 		["contacts", _contactDebug],

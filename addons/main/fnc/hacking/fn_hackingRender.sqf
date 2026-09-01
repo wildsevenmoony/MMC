@@ -92,7 +92,12 @@ private _attemptsLeft = _state getOrDefault ["attemptsLeft", 0];
 private _attemptsMax = _state getOrDefault ["attemptsMax", 1];
 private _lockedOut = _state getOrDefault ["lockedOut", false];
 private _statusLine = if (_lockedOut) then {
-	"<t align='center' color='#ff5050' font='RobotoCondensedBold'>ACCESS LOCKED OUT</t>"
+	private _remaining = ceil (((_state getOrDefault ["lockoutUntil", 0]) - serverTime) max 0);
+	if (_remaining > 0) then {
+		format ["<t align='center' color='#ff5050' font='RobotoCondensedBold'>ACCESS LOCKED OUT // %1 SEC</t>", _remaining]
+	} else {
+		"<t align='center' color='#ff5050' font='RobotoCondensedBold'>ACCESS DENIED</t>"
+	}
 } else {
 	format ["<t align='center' font='EtelkaMonospacePro'>attempts remaining :: %1 / %2</t>", _attemptsLeft, _attemptsMax]
 };

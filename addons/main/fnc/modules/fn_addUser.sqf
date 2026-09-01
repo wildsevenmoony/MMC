@@ -29,6 +29,7 @@ private _metadata = if ((count _this) > 8 && {(_this select 8) isEqualType creat
 } else {
 	createHashMap
 };
+private _metadataHasHackFailureCode = "hackFailureCode" in (keys _metadata);
 
 if (_email isEqualTo "") then {
 	_email = format ["%1@mmcsystems.com", _username];
@@ -85,6 +86,7 @@ private _user = createHashMapFromArray [
 	["messengerName", _metadata getOrDefault ["messengerName", _metadata getOrDefault ["displayName", _username]]],
 	["side", _metadata getOrDefault ["side", ""]],
 	["messengerSide", _metadata getOrDefault ["messengerSide", _metadata getOrDefault ["side", ""]]],
+	["hackFailureCode", [_metadata getOrDefault ["hackFailureCode", ""]] call CBA_fnc_trim],
 	["files", []],
 	["mail", []],
 	["addressBook", [_metadata getOrDefault ["addressBook", []]] call FUNC(normalizeAddressBook)],
@@ -112,9 +114,17 @@ if (_index < 0) then {
 	_user set ["side", _existing getOrDefault ["side", _user getOrDefault ["side", ""]]];
 	_user set ["messengerSide", _existing getOrDefault ["messengerSide", _user getOrDefault ["messengerSide", ""]]];
 	_user set ["emailAliases", _existing getOrDefault ["emailAliases", _user getOrDefault ["emailAliases", []]]];
+	_user set ["mobileProfileIds", _existing getOrDefault ["mobileProfileIds", _user getOrDefault ["mobileProfileIds", []]]];
+	_user set ["unitNetIds", _existing getOrDefault ["unitNetIds", _user getOrDefault ["unitNetIds", []]]];
+	_user set ["unitVars", _existing getOrDefault ["unitVars", _user getOrDefault ["unitVars", []]]];
+	_user set ["deviceIds", _existing getOrDefault ["deviceIds", _user getOrDefault ["deviceIds", []]]];
 	_user set ["desktopTitle", _existing getOrDefault ["desktopTitle", _user getOrDefault ["desktopTitle", ""]]];
 	_user set ["desktopContent", _existing getOrDefault ["desktopContent", _user getOrDefault ["desktopContent", ""]]];
 	_user set ["desktopAlign", _existing getOrDefault ["desktopAlign", _user getOrDefault ["desktopAlign", "left"]]];
+	_user set ["hackLockoutUntil", _existing getOrDefault ["hackLockoutUntil", _user getOrDefault ["hackLockoutUntil", 0]]];
+	if (!_metadataHasHackFailureCode) then {
+		_user set ["hackFailureCode", _existing getOrDefault ["hackFailureCode", ""]];
+	};
 	if (!_disabledAppsProvided) then {
 		_user set ["disabledApps", _existing getOrDefault ["disabledApps", []]];
 	};

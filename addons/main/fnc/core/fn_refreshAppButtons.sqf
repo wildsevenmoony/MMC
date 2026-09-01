@@ -22,6 +22,7 @@ if (isNull _computer) exitWith {};
 
 private _apps = _computer getVariable [QGVAR(customApps), []];
 if !(_apps isEqualType []) exitWith {};
+_apps = [_apps] call FUNC(sortCustomApps);
 
 if (_display getVariable [QGVAR(isMobileDisplay), false]) exitWith {
 	private _validApps = _apps select {

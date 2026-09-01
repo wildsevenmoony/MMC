@@ -54,6 +54,8 @@ if (_index < 0) then {
 	["theme", _profile getOrDefault ["theme", ""]],
 	["files", count (_profile getOrDefault ["files", []])],
 	["mails", count (_profile getOrDefault ["mails", []])],
+	["notes", count (_profile getOrDefault ["notes", []])],
+	["messages", count (_profile getOrDefault ["messages", []])],
 	["appScripts", _profile getOrDefault ["appScripts", []]]
 ]] call FUNC(debugLog);
 

@@ -3,6 +3,20 @@
 /*
  * Author: Moony
  * Adds a file to a mission-defined user account on a computer.
+ *
+ * Arguments:
+ * 0: Computer/device object <OBJECT>
+ * 1: Username <STRING>
+ * 2: File name <STRING>
+ * 3: File content or description <STRING>
+ * 4: File type, usually "text", "picture", or "audio" <STRING>
+ * 5: Display path/legacy identifier <STRING>
+ * 6: Picture texture path <STRING>
+ * 7: Audio CfgSFX/CfgSounds/CfgVehicles classname <STRING>
+ * 8: Optional text-file building block script path <STRING>
+ *
+ * Return Value:
+ * Added <BOOL>
  */
 
 params [
@@ -13,7 +27,8 @@ params [
 	["_type", "text", [""]],
 	["_path", "", [""]],
 	["_texture", "", [""]],
-	["_soundClass", "", [""]]
+	["_soundClass", "", [""]],
+	["_script", "", [""]]
 ];
 
 if (isNull _object || {_username isEqualTo ""}) exitWith {false};
@@ -41,7 +56,8 @@ _files pushBack (createHashMapFromArray [
 	["path", _path],
 	["content", _content],
 	["texture", _texture],
-	["soundClass", _soundClass]
+	["soundClass", _soundClass],
+	["script", _script]
 ]);
 _user set ["files", _files];
 _users set [_index, _user];
@@ -54,6 +70,7 @@ _object setVariable [QGVAR(data), _data, true];
 	["type", _type],
 	["path", _path],
 	["soundClass", _soundClass],
+	["script", _script],
 	["fileCount", count _files]
 ]] call FUNC(debugLog);
 true

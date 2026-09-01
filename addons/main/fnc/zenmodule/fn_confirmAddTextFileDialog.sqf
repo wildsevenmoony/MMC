@@ -17,6 +17,7 @@ private _getValue = {
 private _name = ["fileName", "intel.txt"] call _getValue;
 private _path = _name;
 private _content = ["content", "Mission intel goes here."] call _getValue;
+private _script = [["script", ""] call _getValue] call CBA_fnc_trim;
 private _selected = (_display getVariable [QGVAR(userCheckboxes), []]) select {cbChecked (_x select 1)};
 
 if (_selected isEqualTo []) exitWith {
@@ -27,7 +28,7 @@ if (_selected isEqualTo []) exitWith {
 {
 	private _computer = _x;
 	{
-		[_computer, _x select 0, _name, _content, "text", _path] remoteExecCall [QFUNC(addFileToUser), 2];
+		[_computer, _x select 0, _name, _content, "text", _path, "", "", _script] remoteExecCall [QFUNC(addFileToUser), 2];
 	} forEach _selected;
 } forEach ([] call FUNC(getRegisteredComputers));
 

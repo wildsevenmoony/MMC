@@ -44,6 +44,11 @@ _app set ["label", [_label, _id] select (_label isEqualTo "")];
 _app set ["content", _content];
 _app set ["actions", _actions];
 _app set ["source", "script"];
+private _priority = _app getOrDefault ["priority", 100];
+if !(_priority isEqualType 0) then {
+	_priority = parseNumber str _priority;
+};
+_app set ["priority", _priority];
 
 private _apps = _object getVariable [QGVAR(customApps), []];
 if !(_apps isEqualType []) then {
@@ -57,6 +62,7 @@ if (_index < 0) then {
 	_apps set [_index, _app];
 };
 
+_apps = [_apps] call FUNC(sortCustomApps);
 _object setVariable [QGVAR(customApps), _apps, _public];
 
 private _display = uiNamespace getVariable [QGVAR(display), displayNull];

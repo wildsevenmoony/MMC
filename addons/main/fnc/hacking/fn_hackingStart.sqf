@@ -55,6 +55,19 @@ if !([_display, _mode] call FUNC(hackingCanStart)) exitWith {
 private _computer = _display getVariable [QGVAR(computer), objNull];
 if (isNull _computer) exitWith {false};
 
+private _lockout = [_computer, _mode, _targetUser] call FUNC(hackingGetLockout);
+if (_lockout select 0) exitWith {
+	private _secondsLeft = _lockout select 2;
+	private _message = format ["Security lockout active for %1 sec.", _secondsLeft];
+	if (_mode isEqualTo "account") then {
+		_display setVariable [QGVAR(hackingLastStatus), _message];
+		[_display] call FUNC(hackingRenderAccountList);
+	} else {
+		[_display, _message, _mode] call _setError;
+	};
+	false
+};
+
 private _state = createHashMapFromArray [
 	["mode", _mode],
 	["computer", _computer],

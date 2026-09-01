@@ -85,6 +85,7 @@ private _disabledApps = if ("disabledApps" in keys _profile) then {
 } else {
 	_user getOrDefault ["disabledApps", []]
 };
+private _hackFailureCode = [_profile getOrDefault ["hackFailureCode", ""]] call CBA_fnc_trim;
 if (_device getVariable [QGVAR(isMobileComputer), false]) then {
 	_data set ["disabledApps", []];
 	_device setVariable [QGVAR(data), _data, true];
@@ -98,13 +99,20 @@ if (_device getVariable [QGVAR(isMobileComputer), false]) then {
 	["theme", _theme],
 	["hasLayout", count _layout > 0],
 	["disabledApps", _disabledApps],
+	["hasHackFailureCode", _hackFailureCode isNotEqualTo ""],
 	["applySeedContent", _applySeedContent],
 	["profileFiles", count (_profile getOrDefault ["files", []])],
 	["profileMails", count (_profile getOrDefault ["mails", _profile getOrDefault ["mail", []]])],
-	["profileNotes", count (_profile getOrDefault ["notes", []])]
+	["profileNotes", count (_profile getOrDefault ["notes", []])],
+	["profileMessages", count (_profile getOrDefault ["messages", _profile getOrDefault ["messengerMessages", []]])]
 ]] call FUNC(debugLog);
 
-private _addUserResult = [_device, _username, _user getOrDefault ["password", ""], _email, _theme, _layout, "direct", _disabledApps] call FUNC(addUser);
+private _profileUserMetadata = createHashMap;
+if (_hackFailureCode isNotEqualTo "") then {
+	_profileUserMetadata set ["hackFailureCode", _hackFailureCode];
+};
+
+private _addUserResult = [_device, _username, _user getOrDefault ["password", ""], _email, _theme, _layout, "direct", _disabledApps, _profileUserMetadata] call FUNC(addUser);
 if (!_addUserResult) exitWith {
 	["MobileProfile", "Apply profile failed because addUser rejected the user", createHashMapFromArray [
 		["device", _device],
@@ -140,6 +148,49 @@ if (_userIndex >= 0) then {
 	};
 	_currentUser set ["displayName", _displayName];
 	_currentUser set ["messengerName", _displayName];
+	if (_hackFailureCode isNotEqualTo "") then {
+		_currentUser set ["hackFailureCode", _hackFailureCode];
+		_data set ["hackFailureCode", _hackFailureCode];
+		_device setVariable [QGVAR(hackFailureCode), _hackFailureCode, true];
+	};
+
+	private _appendIdentityList = {
+		params [["_key", "", [""]], ["_values", []]];
+
+		private _list = _currentUser getOrDefault [_key, []];
+		if !(_list isEqualType []) then {
+			_list = [];
+		};
+		private _array = if (_values isEqualType []) then {_values} else {[_values]};
+		{
+			private _entry = if (_x isEqualType "") then {[_x] call CBA_fnc_trim} else {str _x};
+			if (_entry isNotEqualTo "") then {
+				_list pushBackUnique _entry;
+			};
+		} forEach _array;
+		_currentUser set [_key, _list];
+	};
+
+	private _profileId = _profile getOrDefault ["id", ""];
+	if (_profileId isNotEqualTo "") then {
+		["mobileProfileIds", [_profileId]] call _appendIdentityList;
+	};
+	["unitNetIds", _profile getOrDefault ["unitNetIds", []]] call _appendIdentityList;
+	["unitVars", _profile getOrDefault ["unitVars", []]] call _appendIdentityList;
+	["deviceIds", _profile getOrDefault ["deviceIds", _profile getOrDefault ["deviceId", []]]] call _appendIdentityList;
+	{
+		if (_x isEqualType objNull && {!isNull _x}) then {
+			private _unitNetId = netId _x;
+			if (_unitNetId isNotEqualTo "") then {
+				["unitNetIds", [_unitNetId]] call _appendIdentityList;
+			};
+			private _unitVar = vehicleVarName _x;
+			if (_unitVar isNotEqualTo "") then {
+				["unitVars", [_unitVar]] call _appendIdentityList;
+			};
+		};
+	} forEach (_profile getOrDefault ["units", []]);
+
 	_device setVariable [QGVAR(messengerName), _displayName, true];
 	_users set [_userIndex, _currentUser];
 	_data set ["users", _users];
@@ -193,6 +244,7 @@ if (_aliases isNotEqualTo []) then {
 private _filesAdded = 0;
 private _mailsSeeded = 0;
 private _notesSeeded = 0;
+private _messagesSeeded = 0;
 if (_applySeedContent) then {
 	{
 		private _file = if (_x isEqualType createHashMap) then {_x} else {createHashMapFromArray _x};
@@ -203,7 +255,9 @@ if (_applySeedContent) then {
 			_file getOrDefault ["content", _file getOrDefault ["description", ""]],
 			_file getOrDefault ["type", "text"],
 			_file getOrDefault ["path", ""],
-			_file getOrDefault ["texture", ""]
+			_file getOrDefault ["texture", ""],
+			_file getOrDefault ["soundClass", ""],
+			_file getOrDefault ["script", ""]
 		] call FUNC(addFileToUser);
 		_filesAdded = _filesAdded + 1;
 	} forEach (_profile getOrDefault ["files", []]);
@@ -237,10 +291,107 @@ if (_applySeedContent) then {
 			_device,
 			_note getOrDefault ["title", "Untitled note"],
 			_note getOrDefault ["body", _note getOrDefault ["content", ""]],
-			_username
+			_username,
+			_note getOrDefault ["id", ""],
+			_note getOrDefault ["sourceModule", ""]
 		] call FUNC(addNote);
 		_notesSeeded = _notesSeeded + 1;
 	} forEach (_profile getOrDefault ["notes", []]);
+
+	private _safeText = {
+		params [["_text", "", [""]]];
+
+		private _safe = toLowerANSI ([_text] call CBA_fnc_trim);
+		_safe = (_safe splitString " @.:/\'""[]{}()<>|,;") joinString "_";
+		if (_safe isEqualTo "") then {
+			_safe = "unknown";
+		};
+		_safe
+	};
+
+	private _buildCounterpartIdentity = {
+		params [["_message", createHashMap, [createHashMap]]];
+
+		private _name = [_message getOrDefault ["counterpartName", "Unknown Contact"]] call CBA_fnc_trim;
+		private _email = toLowerANSI ([_message getOrDefault ["counterpartEmail", ""]] call CBA_fnc_trim);
+		private _counterpartUsername = [_message getOrDefault ["counterpartUsername", ""]] call CBA_fnc_trim;
+		if (_name isEqualTo "") then {
+			_name = _counterpartUsername;
+		};
+		if (_name isEqualTo "") then {
+			_name = _email;
+		};
+		if (_name isEqualTo "") then {
+			_name = "Unknown Contact";
+		};
+
+		private _idSeed = _email;
+		if (_idSeed isEqualTo "") then {
+			_idSeed = _counterpartUsername;
+		};
+		if (_idSeed isEqualTo "") then {
+			_idSeed = _name;
+		};
+
+		createHashMapFromArray [
+			["id", format ["contact:%1", [_idSeed] call _safeText]],
+			["name", _name],
+			["email", _email],
+			["username", _counterpartUsername],
+			["side", ""]
+		]
+	};
+
+	private _messageSeeds = _profile getOrDefault ["messages", _profile getOrDefault ["messengerMessages", []]];
+	if !(_messageSeeds isEqualType []) then {
+		_messageSeeds = [];
+	};
+	_messageSeeds = [_messageSeeds] call FUNC(sortMessengerMessages);
+
+	if (_messageSeeds isNotEqualTo []) then {
+		_data = _device getVariable [QGVAR(data), _data];
+		_users = _data getOrDefault ["users", []];
+		_userIndex = _users findIf {toLowerANSI (_x getOrDefault ["username", ""]) isEqualTo toLowerANSI _username};
+		if (_userIndex >= 0) then {
+			private _currentUser = _users select _userIndex;
+			private _ownIdentity = [_device, _currentUser] call FUNC(getMessengerIdentityForUser);
+			private _ownSourceKey = _ownIdentity getOrDefault ["email", ""];
+			if (_ownSourceKey isEqualTo "") then {
+				_ownSourceKey = _ownIdentity getOrDefault ["username", ""];
+			};
+			if (_ownSourceKey isEqualTo "") then {
+				_ownSourceKey = _ownIdentity getOrDefault ["id", _username];
+			};
+
+			{
+				private _message = if (_x isEqualType createHashMap) then {_x} else {createHashMapFromArray _x};
+				private _sourceId = _message getOrDefault ["sourceModule", ""];
+				if (_sourceId isEqualTo "") then {
+					_sourceId = format ["profileMessage:%1:%2", _profile getOrDefault ["id", "profile"], _forEachIndex];
+				};
+				_sourceId = format ["%1:%2", _sourceId, [_ownSourceKey] call _safeText];
+
+				[
+					_ownIdentity,
+					[_message] call _buildCounterpartIdentity,
+					_message getOrDefault ["direction", "received"],
+					_message getOrDefault ["body", ""],
+					_message getOrDefault ["date", ""],
+					_message getOrDefault ["time", ""],
+					_sourceId,
+					_message getOrDefault ["senderRead", true],
+					_message getOrDefault ["recipientRead", false]
+				] call FUNC(seedMessengerConversation);
+				_messagesSeeded = _messagesSeeded + 1;
+			} forEach _messageSeeds;
+		} else {
+			["MobileProfile", "Skipped Messenger seed because profile user was not found", createHashMapFromArray [
+				["device", _device],
+				["username", _username],
+				["messageSeeds", count _messageSeeds]
+			]] call FUNC(debugLog);
+		};
+	};
 };
 
 _data = _device getVariable [QGVAR(data), _data];
@@ -257,6 +408,7 @@ if (_userIndex >= 0) then {
 		["filesAddedThisPass", _filesAdded],
 		["mailsSeededThisPass", _mailsSeeded],
 		["notesSeededThisPass", _notesSeeded],
+		["messagesSeededThisPass", _messagesSeeded],
 		["filesTotal", count (_finalUser getOrDefault ["files", []])],
 		["inboxTotal", count (_finalUser getOrDefault ["mail", []])],
 		["outboxTotal", count (_finalUser getOrDefault ["outbox", []])],

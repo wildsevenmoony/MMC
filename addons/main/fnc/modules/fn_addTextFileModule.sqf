@@ -44,6 +44,7 @@ _objects = _objects arrayIntersect _objects;
 private _name = _logic getVariable [QGVAR(fileName), "intel.txt"];
 private _path = _name;
 private _content = _logic getVariable [QGVAR(fileContent), "Mission intel goes here."];
+private _script = [_logic getVariable [QGVAR(fileScript), ""]] call CBA_fnc_trim;
 private _profileModules = _objects select {
 	private _type = typeOf _x;
 	(_x getVariable [QGVAR(isMobileProfileModule), false]) || {_type in [QGVAR(mobileProfile), QGVAR(assignMobileProfile)]}
@@ -53,6 +54,7 @@ private _userModules = _objects select {_x getVariable [QGVAR(isUserModule), fal
 ["Modules", "Add Text File module resolving targets", createHashMapFromArray [
 	["module", _logic],
 	["name", _name],
+	["script", _script],
 	["synced", _objects apply {format ["%1:%2", typeOf _x, _x]}],
 	["profileModules", count _profileModules],
 	["userModules", count _userModules]
@@ -71,7 +73,8 @@ private _userModules = _objects select {_x getVariable [QGVAR(isUserModule), fal
 		["name", _name],
 		["type", "text"],
 		["path", _path],
-		["content", _content]
+		["content", _content],
+		["script", _script]
 	];
 	_profile set ["files", _files];
 	_x setVariable [QGVAR(mobileProfileConfig), _profile, true];
@@ -106,7 +109,7 @@ if (_userModules isNotEqualTo []) then {
 		};
 
 		{
-			[_x, _username, _name, _content, "text", _path] call FUNC(addFileToUser);
+			[_x, _username, _name, _content, "text", _path, "", "", _script] call FUNC(addFileToUser);
 		} forEach _targets;
 	} forEach _userModules;
 } else {
@@ -123,7 +126,7 @@ if (_userModules isNotEqualTo []) then {
 
 	{
 		if (!isNull _x) then {
-			[_x, _name, _content, "text", _path] call FUNC(addFile);
+			[_x, _name, _content, "text", _path, "", "", _script] call FUNC(addFile);
 		};
 	} forEach _targets;
 };

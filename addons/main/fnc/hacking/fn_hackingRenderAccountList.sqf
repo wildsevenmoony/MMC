@@ -148,6 +148,9 @@ if (_users isEqualTo []) then {
 			_known = _knownCredentials get _lookup;
 		};
 		private _cracked = _hasKnown && {_known isEqualType createHashMap} && {(_known getOrDefault ["password", ""]) isEqualTo _password};
+		private _lockout = [_computer, "account", _user] call FUNC(hackingGetLockout);
+		private _locked = (_lockout select 0) && {!_cracked};
+		private _secondsLeft = _lockout select 2;
 		private _rowY = _listY + (_forEachIndex * (_rowH + _rowGap));
 		private _rowBg = _display ctrlCreate ["RscText", [_display] call FUNC(nextDynamicIdc)];
 		private _rowFrame = _display ctrlCreate [QGVAR(RscComputerFrame), [_display] call FUNC(nextDynamicIdc)];
@@ -162,7 +165,7 @@ if (_users isEqualTo []) then {
 		_rowFrame ctrlCommit 0;
 		_name ctrlSetTextColor ([_dim, _text] select _cracked);
 		_name ctrlEnable false;
-		_name ctrlSetStructuredText parseText (if (_cracked) then {
+		private _nameText = if (_cracked) then {
 			private _passwordLine = if (_password isEqualTo "") then {
 				"<t size='0.72' font='EtelkaMonospacePro' color='#ffd27a'>No Password</t>"
 			} else {
@@ -174,11 +177,20 @@ if (_users isEqualTo []) then {
 				_passwordLine
 			]
 		} else {
-			format [
-				"<t size='0.82' font='EtelkaMonospacePro' color='#4fd870'>%1</t><br/><t size='0.62' font='EtelkaMonospacePro' color='#3c8f55'>credential hash locked</t>",
-				[_username, _forEachIndex] call _scramble
-			]
-		});
+			if (_locked) then {
+				format [
+					"<t size='0.82' font='EtelkaMonospacePro' color='#ff7068'>%1</t><br/><t size='0.62' font='EtelkaMonospacePro' color='#ffb05a'>LOCKED // %2 sec</t>",
+					[_username, _forEachIndex] call _scramble,
+					_secondsLeft
+				]
+			} else {
+				format [
+					"<t size='0.82' font='EtelkaMonospacePro' color='#4fd870'>%1</t><br/><t size='0.62' font='EtelkaMonospacePro' color='#3c8f55'>credential hash locked</t>",
+					[_username, _forEachIndex] call _scramble
+				]
+			}
+		};
+		_name ctrlSetStructuredText parseText _nameText;
 		_name ctrlSetPosition [_listX + 0.012, _rowY + 0.005, _listW - 0.11, _rowH - 0.008];
 		_name ctrlCommit 0;
 		_controls append [_rowBg, _rowFrame, _name];
@@ -202,6 +214,32 @@ if (_users isEqualTo []) then {
 			_loginFrame ctrlCommit 0;
 			_controls append [_login, _loginFrame];
 		} else {
+			if (_locked) then {
+				private _lockedBadge = _display ctrlCreate [QGVAR(RscComputerButton), [_display] call FUNC(nextDynamicIdc)];
+				private _lockedFrame = _display ctrlCreate [QGVAR(RscComputerFrame), [_display] call FUNC(nextDynamicIdc)];
+				private _lockedPos = [_listX + _listW - 0.088, _rowY + 0.009, 0.074, _rowH - 0.018];
+				_lockedBadge ctrlSetText "LOCK";
+				_lockedBadge ctrlSetTooltip format ["Account locked for %1 sec. Click to re-check.", _secondsLeft];
+				_lockedBadge ctrlSetTextColor _red;
+				_lockedBadge ctrlSetBackgroundColor [0.08, 0.01, 0.01, 0.78];
+				_lockedBadge ctrlSetActiveColor [1, 0.55, 0.3, 1];
+				_lockedBadge setVariable [QGVAR(buttonColor), [0.08, 0.01, 0.01, 0.78]];
+				_lockedBadge setVariable [QGVAR(buttonHoverColor), [0.14, 0.035, 0.02, 0.92]];
+				_lockedBadge setVariable [QGVAR(buttonTextColor), _red];
+				_lockedBadge setVariable [QGVAR(buttonHoverTextColor), [1, 0.55, 0.3, 1]];
+				_lockedBadge setVariable [QGVAR(hackingUser), _user];
+				_lockedBadge ctrlAddEventHandler ["ButtonClick", {
+					params ["_control"];
+					[ctrlParent _control, _control getVariable [QGVAR(hackingUser), createHashMap]] call MMC_fnc_hackingStartAccount;
+				}];
+				_lockedBadge ctrlSetPosition _lockedPos;
+				_lockedBadge ctrlCommit 0;
+				_lockedFrame ctrlSetTextColor _red;
+				_lockedFrame ctrlEnable false;
+				_lockedFrame ctrlSetPosition _lockedPos;
+				_lockedFrame ctrlCommit 0;
+				_controls append [_lockedBadge, _lockedFrame];
+			} else {
 			private _hackIcon = _display ctrlCreate ["RscPictureKeepAspect", [_display] call FUNC(nextDynamicIdc)];
 			private _hack = _display ctrlCreate [QGVAR(RscComputerInvisibleButton), [_display] call FUNC(nextDynamicIdc)];
 			private _hackFrame = _display ctrlCreate [QGVAR(RscComputerFrame), [_display] call FUNC(nextDynamicIdc)];
@@ -228,6 +266,7 @@ if (_users isEqualTo []) then {
 			_hack ctrlSetPosition _hackPos;
 			_hack ctrlCommit 0;
 			_controls append [_hackIcon, _hackFrame, _hack];
+			};
 		};
 	} forEach _users;
 };

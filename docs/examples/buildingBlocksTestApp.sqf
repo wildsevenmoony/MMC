@@ -8,9 +8,11 @@
  * 4. Call this file locally, for example from initPlayerLocal.sqf:
  *    [] execVM "buildingBlocksTestApp.sqf";
  *
- * Usage as a Mobile Profile app script:
- * - Put this path into the Mobile: Profile module's Custom App Script Files field.
- * - MMC passes the mobile device as the first argument, so no fallback variable is needed.
+ * Usage through the Add Custom App module:
+ * - Put this path into MMC: Add Custom App > Script File.
+ * - Sync that module to a Register Computer module, computer object, placed MMC device,
+ *   or Mobile: Profile module.
+ * - MMC passes the target computer/device as the first argument, so no fallback variable is needed.
  *
  * This app intentionally avoids unit/UAV/vehicle camera feeds so it works in an empty test mission.
  */

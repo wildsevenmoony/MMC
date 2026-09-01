@@ -13,6 +13,7 @@ GVAR(mobileProfiles) = [];
 GVAR(messengerMessages) = [];
 GVAR(mobileOrientation) = "horizontal";
 GVAR(mobileUniqueCounters) = createHashMap;
+GVAR(contactRules) = [];
 GVAR(debugEnabled) = false;
 GVAR(notificationSoundEnabled) = true;
 GVAR(notesAutosaveEnabled) = true;
@@ -23,6 +24,7 @@ GVAR(hackingRequiredItem) = QGVAR(hackingTool);
 GVAR(hackingDuration) = 60;
 GVAR(hackingAttempts) = 4;
 GVAR(hackingWordCount) = 21;
+GVAR(hackingLockoutDuration) = 300;
 
 [
 	QGVAR(debugEnabled),
@@ -79,6 +81,15 @@ GVAR(hackingWordCount) = 21;
 ] call CBA_fnc_addSetting;
 
 [
+	QGVAR(hackingLockoutDuration),
+	"SLIDER",
+	["Hacking Lockout Duration", "Seconds a failed hack target remains locked before another attempt is allowed. Set to 0 to disable lockouts while still running failure code."],
+	["Moony's Magnificent Computers", "Hacking"],
+	[0, 1800, 300, 0],
+	1
+] call CBA_fnc_addSetting;
+
+[
 	QGVAR(mobileLockCode),
 	"EDITBOX",
 	["Mobile Lock Code", "Numeric unlock code used for personal inventory or arsenal mobile devices when no mission mobile profile sets one. Leave empty to let any entry, including no entry, unlock the device."],
@@ -108,7 +119,7 @@ GVAR(hackingWordCount) = 21;
 [
 	QGVAR(mailAddressBookIncludeFriendlySides),
 	"CHECKBOX",
-	["Address Book Include Friendly Sides", "Automatically list player mail addresses from friendly sides in the Mail address book. Matching-side players are always listed."],
+	["Address Book Include Friendly Sides", "Fallback for users without an Add Contact module: automatically list player mail addresses from friendly sides in the Mail address book. Matching-side players are always listed."],
 	["Moony's Magnificent Computers", "Mail"],
 	true,
 	1
@@ -117,7 +128,7 @@ GVAR(hackingWordCount) = 21;
 [
 	QGVAR(mailAddressBookExcludeCivilians),
 	"CHECKBOX",
-	["Address Book Exclude Civilians", "Hide civilian player mail addresses when the current user is not civilian."],
+	["Address Book Exclude Civilians", "Fallback for users without an Add Contact module: hide civilian player mail addresses when the current user is not civilian."],
 	["Moony's Magnificent Computers", "Mail"],
 	true,
 	1
@@ -126,7 +137,7 @@ GVAR(hackingWordCount) = 21;
 [
 	QGVAR(messengerScope),
 	"LIST",
-	["Messenger Device Scope", "Controls which devices are listed in the Messenger app. Own side lists only matching-side devices; friendly sides also includes allied sides."],
+	["Messenger Device Scope", "Fallback for users without an Add Contact module: controls which devices are listed in Messenger. Own side lists only matching-side devices; friendly sides also includes allied sides."],
 	["Moony's Magnificent Computers", "Messenger"],
 	[
 		["ownSide", "friendly"],
@@ -139,7 +150,7 @@ GVAR(hackingWordCount) = 21;
 [
 	QGVAR(messengerExcludeCivilians),
 	"CHECKBOX",
-	["Messenger Exclude Civilians", "When Messenger is allowed to show friendly-side devices, civilian devices are hidden from the contact list."],
+	["Messenger Exclude Civilians", "Fallback for users without an Add Contact module: when Messenger is allowed to show friendly-side devices, civilian devices are hidden from the contact list."],
 	["Moony's Magnificent Computers", "Messenger"],
 	true,
 	1

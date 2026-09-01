@@ -63,6 +63,7 @@ private _addEdit = {
 
 ["File Name", -1, IDC_MMC_DLG_FILE_NAME, "intel.txt", "fileName", "Displayed in the user's Files app."] call _addEdit;
 ["Content", -1, IDC_MMC_DLG_FILE_CONTENT, "Mission intel goes here.", "content", "Structured text is supported, including tags such as <br/> and image tags. Use \n for line breaks.", _rowH * 5, QGVAR(RscComputerEditMulti)] call _addEdit;
+["Building Block Script", -1, IDC_MMC_DLG_FILE_SCRIPT, "", "script", "Optional SQF file called when this text file is opened. It can use MMC_fnc_addApp... building blocks and receives [computer, activeUser, app, display, file]."] call _addEdit;
 
 (call _addRowBackground) params ["_labelTextX", "_fieldX"];
 private _label = ["RscText", -1, [_labelTextX, _y, _rowWLabel, _rowH], "User"] call _addControl;

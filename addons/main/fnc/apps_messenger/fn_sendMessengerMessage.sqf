@@ -50,6 +50,7 @@ if (!isServer) exitWith {
 		["date", _dateTime select 0],
 		["time", _dateTime select 1]
 	];
+	_localMessages = [_localMessages] call FUNC(sortMessengerMessages);
 	missionNamespace setVariable [QGVAR(messengerMessages), _localMessages, false];
 	_this remoteExecCall [QFUNC(sendMessengerMessage), 2];
 	true
@@ -76,6 +77,7 @@ private _message = createHashMapFromArray [
 ];
 
 GVAR(messengerMessages) pushBack _message;
+GVAR(messengerMessages) = [GVAR(messengerMessages)] call FUNC(sortMessengerMessages);
 missionNamespace setVariable [QGVAR(messengerMessages), GVAR(messengerMessages), true];
 [GVAR(messengerMessages)] remoteExecCall [QFUNC(syncMessengerMessagesLocal), 0];
 

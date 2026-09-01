@@ -80,6 +80,7 @@ class CfgFunctions {
 			class applyMobileDisplayLayout {};
 			class applyMobileProfile {};
 			class applyMobileProfileLocal {};
+			class assignProfileDeviceServer {};
 			class enrichMobileProfileFromModules {};
 			class ensureUniqueMobileDevicesLocal {};
 			class getMobileAccessItems {};
@@ -99,6 +100,7 @@ class CfgFunctions {
 			class refreshMobileProfilesFromModules {};
 			class registerDeviceObject {};
 			class registerMobileProfile {};
+			class replaceMobileDeviceItemLocal {};
 			class requestUniqueMobileDevices {};
 			class selectMobileProfiles {};
 			class setMobileOrientationServer {};
@@ -116,6 +118,8 @@ class CfgFunctions {
 			class hackingCanStart {};
 			class hackingClose {};
 			class hackingFinish {};
+			class hackingGetLockout {};
+			class hackingHandleFailureServer {};
 			class hackingLoginKnown {};
 			class hackingLikeness {};
 			class hackingPlaySoundLocal {};
@@ -133,7 +137,11 @@ class CfgFunctions {
 		class ComputerModules {
 			file = PATHTOF(fnc\modules);
 			class addAudioModule {};
+			class addContactModule {};
+			class addCustomAppModule {};
 			class addMailModule {};
+			class addMessengerConversationModule {};
+			class addNoteModule {};
 			class addPictureModule {};
 			class addTextFileModule {};
 			class addUser {};
@@ -145,6 +153,15 @@ class CfgFunctions {
 			class modifyDesktopModule {};
 			class registerComputerModule {};
 			class registerObject {};
+		};
+
+		class ComputerContacts {
+			file = PATHTOF(fnc\contacts);
+			class contactIdentityMatchesRef {};
+			class contactRefFromIdentity {};
+			class contactRefsFromObject {};
+			class getContactSettings {};
+			class registerContactRule {};
 		};
 
 		class ComputerAppBuilder {
@@ -164,6 +181,7 @@ class CfgFunctions {
 			class addAppUnitFeed {};
 			class addAppUavFeed {};
 			class addAppVehicleFeed {};
+			class applyCustomAppScriptLocal {};
 			class customAppAction {};
 			class getAppControlValue {};
 			class parseAppColor {};
@@ -172,6 +190,7 @@ class CfgFunctions {
 			class setAppControlText {};
 			class setAppProgressBar {};
 			class setButtonHover {};
+			class sortCustomApps {};
 		};
 
 		class ComputerFiles {
@@ -234,6 +253,8 @@ class CfgFunctions {
 			class renderMessenger {};
 			class sendMessengerFromInput {};
 			class sendMessengerMessage {};
+			class seedMessengerConversation {};
+			class sortMessengerMessages {};
 			class syncMessengerMessagesLocal {};
 		};
 

@@ -135,6 +135,12 @@ if (_lockCode isNotEqualTo "") then {
 } else {
 	_profile deleteAt "lockCode";
 };
+private _hackFailureCode = [_logic getVariable [QGVAR(hackFailureCode), ""]] call CBA_fnc_trim;
+if (_hackFailureCode isNotEqualTo "") then {
+	_profile set ["hackFailureCode", _hackFailureCode];
+} else {
+	_profile deleteAt "hackFailureCode";
+};
 _profile set ["disabledApps", [_logic] call FUNC(getDisabledAppsFromConfig)];
 if (_email isNotEqualTo "") then {
 	_profile set ["primaryEmail", _email];
@@ -143,8 +149,6 @@ if (_email isNotEqualTo "") then {
 };
 if (_appScripts isNotEqualTo []) then {
 	_profile set ["appScripts", _appScripts];
-} else {
-	_profile deleteAt "appScripts";
 };
 
 _profile = [_profile, _objects, _logic] call FUNC(enrichMobileProfileFromModules);
@@ -159,6 +163,8 @@ _profile = [_profile, _objects, _logic] call FUNC(enrichMobileProfileFromModules
 	["appScripts", _profile getOrDefault ["appScripts", []]],
 	["files", count (_profile getOrDefault ["files", []])],
 	["mails", count (_profile getOrDefault ["mails", []])],
+	["notes", count (_profile getOrDefault ["notes", []])],
+	["messages", count (_profile getOrDefault ["messages", []])],
 	["hasLayout", count (_profile getOrDefault ["layout", createHashMap]) > 0],
 	["hasDesktop", ("desktopContent" in (keys _profile)) || {"desktopScript" in (keys _profile)}]
 ]] call FUNC(debugLog);
@@ -201,18 +207,41 @@ _logic setVariable [QGVAR(mobileProfileConfig), _profile, true];
 	["registeredProfiles", count GVAR(mobileProfiles)]
 ]] call FUNC(debugLog);
 
-if (!_skipGiveDevice && {_logic getVariable [QGVAR(assignMobileProfileGiveDevice), false]}) then {
+if (!_skipGiveDevice && {_units isNotEqualTo []}) then {
+	private _giveDevice = _logic getVariable [QGVAR(assignMobileProfileGiveDevice), false];
 	private _itemClass = _logic getVariable [QGVAR(assignMobileProfileDevice), QGVAR(smartphone)];
-	if (_itemClass isNotEqualTo "") then {
-		["AssignProfile", "Giving device to synced units", createHashMapFromArray [
-			["id", _id],
-			["itemClass", _itemClass],
-			["units", _units apply {name _x}]
-		]] call FUNC(debugLog);
-		{
-			[_x, _itemClass] call FUNC(addMobileDeviceItemLocal);
-		} forEach _units;
+	if !(_itemClass isEqualType "") then {
+		_itemClass = QGVAR(smartphone);
 	};
+
+	["AssignProfile", "Preparing profile devices for synced units", createHashMapFromArray [
+		["id", _id],
+		["giveDevice", _giveDevice],
+		["itemClass", _itemClass],
+		["units", _units apply {name _x}]
+	]] call FUNC(debugLog);
+
+	{
+		private _unit = _x;
+		private _deviceAssignments = [];
+		{
+			private _deviceType = [_x] call FUNC(getMobileDeviceType);
+			if (count _deviceType > 0) then {
+				_deviceAssignments pushBackUnique [_x, false];
+			};
+		} forEach ((items _unit) + (assignedItems _unit));
+		if (_giveDevice && {_itemClass isNotEqualTo ""}) then {
+			_deviceAssignments pushBackUnique [_itemClass, true];
+		};
+
+		{
+			_x params [
+				["_assignmentClass", "", [""]],
+				["_createIfMissing", false, [true]]
+			];
+			[_unit, _assignmentClass, _profile, _createIfMissing] call FUNC(assignProfileDeviceServer);
+		} forEach _deviceAssignments;
+	} forEach _units;
 };
 
 true
