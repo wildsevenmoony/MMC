@@ -82,6 +82,57 @@ private _selectedUser = _users select _selectedIndex;
 private _selectedEmail = _selectedUser getOrDefault ["email", ""];
 private _from = [_counterpartEmail, _selectedEmail] select (_direction isEqualTo "outbox");
 private _to = [_selectedEmail, _counterpartEmail] select (_direction isEqualTo "outbox");
+private _sourceRootFromId = {
+	params [["_source", "", [""]]];
+
+	_source = [_source] call CBA_fnc_trim;
+	if (_source isEqualTo "") exitWith {""};
+
+	private _parts = _source splitString ":";
+	if ((count _parts) >= 2) exitWith {format ["%1:%2", _parts select 0, _parts select 1]};
+
+	_source
+};
+private _sourceRoot = [_sourceId] call _sourceRootFromId;
+private _dedupeMailboxBySource = {
+	params [
+		["_mails", [], [[]]],
+		["_source", "", [""]],
+		["_root", "", [""]],
+		["_mailbox", "", [""]],
+		["_mailboxUser", "", [""]]
+	];
+
+	if (_source isEqualTo "") exitWith {_mails};
+
+	private _countBefore = count _mails;
+	_mails = _mails select {
+		!(_x isEqualType createHashMap)
+			|| {
+				private _existingSource = _x getOrDefault ["sourceModule", ""];
+				private _existingRoot = _x getOrDefault ["sourceRoot", ""];
+				if (_existingRoot isEqualTo "") then {
+					_existingRoot = [_existingSource] call _sourceRootFromId;
+				};
+
+				_existingSource isNotEqualTo _source
+					&& {_root isEqualTo "" || {_existingRoot isNotEqualTo _root}}
+			}
+	};
+
+	if ((count _mails) isNotEqualTo _countBefore) then {
+		["Mail", "Collapsed existing seeded mailbox entries", createHashMapFromArray [
+			["object", _object],
+			["username", _mailboxUser],
+			["mailbox", _mailbox],
+			["sourceId", _source],
+			["sourceRoot", _root],
+			["removed", _countBefore - count _mails]
+		]] call FUNC(debugLog);
+	};
+
+	_mails
+};
 private _mail = createHashMapFromArray [
 	["from", _from],
 	["to", _to],
@@ -96,6 +147,9 @@ private _mail = createHashMapFromArray [
 ];
 if (_sourceId isNotEqualTo "") then {
 	_mail set ["sourceModule", _sourceId];
+	if (_sourceRoot isNotEqualTo "") then {
+		_mail set ["sourceRoot", _sourceRoot];
+	};
 };
 
 private _splitAddresses = {
@@ -140,9 +194,7 @@ if (!_mirrorAddresses) exitWith {
 	private _directMail = +_mail;
 	_directMail set ["read", [_recipientRead, _senderRead] select (_direction isEqualTo "outbox")];
 	private _mails = _user getOrDefault [_mailbox, []];
-	if (_sourceId isNotEqualTo "") then {
-		_mails = _mails select {!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceId}};
-	};
+	_mails = [_mails, _sourceId, _sourceRoot, _mailbox, _username] call _dedupeMailboxBySource;
 	_mails pushBack _directMail;
 	_user set [_mailbox, _mails];
 	if (_direction isEqualTo "inbox") then {
@@ -187,9 +239,7 @@ private _changed = false;
 		private _inboxMail = +_mail;
 		_inboxMail set ["read", [_recipientRead, _ccRead] select (!_isPrimaryRecipient && _isCcRecipient)];
 		private _inbox = _user getOrDefault ["mail", []];
-		if (_sourceId isNotEqualTo "") then {
-			_inbox = _inbox select {!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceId}};
-		};
+		_inbox = [_inbox, _sourceId, _sourceRoot, "mail", _user getOrDefault ["username", ""]] call _dedupeMailboxBySource;
 		_inbox pushBack _inboxMail;
 		_user set ["mail", _inbox];
 		_user = [_user] call _addAttachment;
@@ -201,9 +251,7 @@ private _changed = false;
 		private _outboxMail = +_mail;
 		_outboxMail set ["read", _senderRead];
 		private _outbox = _user getOrDefault ["outbox", []];
-		if (_sourceId isNotEqualTo "") then {
-			_outbox = _outbox select {!(_x isEqualType createHashMap) || {(_x getOrDefault ["sourceModule", ""]) isNotEqualTo _sourceId}};
-		};
+		_outbox = [_outbox, _sourceId, _sourceRoot, "outbox", _user getOrDefault ["username", ""]] call _dedupeMailboxBySource;
 		_outbox pushBack _outboxMail;
 		_user set ["outbox", _outbox];
 		_users set [_forEachIndex, _user];

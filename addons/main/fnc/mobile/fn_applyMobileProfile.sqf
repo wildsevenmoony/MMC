@@ -245,6 +245,65 @@ private _filesAdded = 0;
 private _mailsSeeded = 0;
 private _notesSeeded = 0;
 private _messagesSeeded = 0;
+private _mailSourceRoot = {
+	params [["_source", "", [""]]];
+
+	_source = [_source] call CBA_fnc_trim;
+	if (_source isEqualTo "") exitWith {""};
+
+	private _parts = _source splitString ":";
+	if ((count _parts) >= 2) exitWith {format ["%1:%2", _parts select 0, _parts select 1]};
+
+	_source
+};
+private _dedupeProfileMails = {
+	params [["_mailSeeds", [], [[]]]];
+
+	private _deduped = [];
+	private _keys = [];
+	{
+		private _mail = if (_x isEqualType createHashMap) then {+_x} else {createHashMapFromArray _x};
+		private _sourceRoot = [_mail getOrDefault ["sourceRoot", _mail getOrDefault ["mailModule", ""]]] call CBA_fnc_trim;
+		if (_sourceRoot isEqualTo "") then {
+			_sourceRoot = [_mail getOrDefault ["sourceModule", ""]] call _mailSourceRoot;
+		};
+		if (_sourceRoot isNotEqualTo "") then {
+			_mail set ["sourceRoot", _sourceRoot];
+		};
+
+		private _directionKey = toLowerANSI ([_mail getOrDefault ["direction", "inbox"]] call CBA_fnc_trim);
+		if !(_directionKey in ["inbox", "outbox"]) then {
+			_directionKey = "inbox";
+		};
+
+		private _dedupeKey = "";
+		if (_sourceRoot isNotEqualTo "") then {
+			_dedupeKey = format ["module:%1:%2", _sourceRoot, _directionKey];
+		} else {
+			_dedupeKey = format [
+				"content:%1:%2:%3:%4:%5:%6:%7:%8",
+				_directionKey,
+				toLowerANSI ([_mail getOrDefault ["counterpart", _mail getOrDefault ["fromTo", _mail getOrDefault ["from", ""]]]] call CBA_fnc_trim),
+				toLowerANSI ([_mail getOrDefault ["cc", ""]] call CBA_fnc_trim),
+				_mail getOrDefault ["subject", ""],
+				_mail getOrDefault ["body", ""],
+				_mail getOrDefault ["date", ""],
+				_mail getOrDefault ["time", ""],
+				_mail getOrDefault ["attachment", ""]
+			];
+		};
+
+		private _index = _keys find _dedupeKey;
+		if (_index < 0) then {
+			_keys pushBack _dedupeKey;
+			_deduped pushBack _mail;
+		} else {
+			_deduped set [_index, _mail];
+		};
+	} forEach _mailSeeds;
+
+	_deduped
+};
 if (_applySeedContent) then {
 	{
 		private _file = if (_x isEqualType createHashMap) then {_x} else {createHashMapFromArray _x};
@@ -262,8 +321,23 @@ if (_applySeedContent) then {
 		_filesAdded = _filesAdded + 1;
 	} forEach (_profile getOrDefault ["files", []]);
 
+	private _profileMails = _profile getOrDefault ["mails", _profile getOrDefault ["mail", []]];
+	if !(_profileMails isEqualType []) then {
+		_profileMails = [];
+	};
+	private _dedupedProfileMails = [_profileMails] call _dedupeProfileMails;
+	if ((count _dedupedProfileMails) isNotEqualTo (count _profileMails)) then {
+		["MobileProfile", "Collapsed duplicate profile mail seeds", createHashMapFromArray [
+			["device", _device],
+			["username", _username],
+			["profileId", _profile getOrDefault ["id", ""]],
+			["before", count _profileMails],
+			["after", count _dedupedProfileMails]
+		]] call FUNC(debugLog);
+	};
+
 	{
-		private _mail = if (_x isEqualType createHashMap) then {_x} else {createHashMapFromArray _x};
+		private _mail = _x;
 		[
 			_device,
 			_username,
@@ -283,7 +357,7 @@ if (_applySeedContent) then {
 			false
 		] call FUNC(seedMail);
 		_mailsSeeded = _mailsSeeded + 1;
-	} forEach (_profile getOrDefault ["mails", _profile getOrDefault ["mail", []]]);
+	} forEach _dedupedProfileMails;
 
 	{
 		private _note = if (_x isEqualType createHashMap) then {_x} else {createHashMapFromArray _x};

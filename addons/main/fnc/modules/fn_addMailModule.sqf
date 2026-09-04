@@ -73,6 +73,9 @@ private _userModules = _objects select {
 ]] call FUNC(debugLog);
 
 private _sourceModule = netId _logic;
+if (_sourceModule isEqualTo "") then {
+	_sourceModule = format ["%1", _logic];
+};
 private _splitAddresses = {
 	params [["_text", "", [""]]];
 
@@ -205,6 +208,7 @@ private _queueUserMail = {
 	};
 	_mails pushBack createHashMapFromArray [
 		["sourceModule", _sourceKey],
+		["sourceRoot", _sourceModule],
 		["direction", _direction],
 		["counterpart", _counterpart],
 		["cc", _cc],
@@ -364,9 +368,21 @@ private _seedProfileMail = {
 	};
 	private _sourceKey = format ["%1:%2:%3:%4", _sourceModule, _selectedKeyInput, _normalizedTargetAddress, _sourceSuffix];
 	private _mails = _profile getOrDefault ["mails", []];
-	_mails = _mails select {!(_x isEqualType createHashMap) || {_x getOrDefault ["sourceModule", ""] isNotEqualTo _sourceKey}};
+	private _mailCountBefore = count _mails;
+	private _sourcePrefix = format ["%1:", _sourceModule];
+	_mails = _mails select {
+		!(_x isEqualType createHashMap)
+			|| {
+				private _source = _x getOrDefault ["sourceModule", ""];
+				private _directionExisting = _x getOrDefault ["direction", "inbox"];
+				_source isNotEqualTo _sourceKey
+					&& {!(_directionExisting isEqualTo _targetDirection
+						&& {(_source isEqualTo _sourceModule) || {_source find _sourcePrefix isEqualTo 0}})}
+			}
+	};
 	_mails pushBack createHashMapFromArray [
 		["sourceModule", _sourceKey],
+		["sourceRoot", _sourceModule],
 		["direction", _targetDirection],
 		["counterpart", _targetCounterpart],
 		["cc", _cc],
@@ -384,6 +400,16 @@ private _seedProfileMail = {
 	_module setVariable [QGVAR(mobileProfileConfig), _profile, true];
 	[_profileId, _profile] call FUNC(registerMobileProfile);
 	[_profileId, _profile] remoteExecCall [QFUNC(registerMobileProfile), 0, format [QGVAR(mobileProfile_%1), _profileId]];
+	["Modules", "Add Mail seeded profile address copy", createHashMapFromArray [
+		["mailModule", _logic],
+		["profileModule", _module],
+		["profileId", _profileId],
+		["direction", _targetDirection],
+		["targetAddress", _normalizedTargetAddress],
+		["sourceKey", _sourceKey],
+		["removedSameDirectionSeeds", _mailCountBefore - ((count _mails) - 1)],
+		["mailCount", count _mails]
+	]] call FUNC(debugLog);
 	true
 };
 

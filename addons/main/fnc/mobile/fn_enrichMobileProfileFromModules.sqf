@@ -233,6 +233,9 @@ _objects = _objects arrayIntersect _objects;
 		};
 		case QGVAR(addMail): {
 			private _sourceModule = netId _x;
+			if (_sourceModule isEqualTo "") then {
+				_sourceModule = format ["%1", _x];
+			};
 			private _mails = +(_profileOut getOrDefault ["mails", []]);
 			_mails = _mails select {
 				!(_x isEqualType createHashMap)
@@ -243,6 +246,7 @@ _objects = _objects arrayIntersect _objects;
 			};
 			_mails pushBack createHashMapFromArray [
 				["sourceModule", _sourceModule],
+				["sourceRoot", _sourceModule],
 				["direction", _x getVariable [QGVAR(mailDirection), "inbox"]],
 				["counterpart", _x getVariable [QGVAR(mailCounterpart), _x getVariable [QGVAR(mailFrom), "sender@mmc.local"]]],
 				["cc", _x getVariable [QGVAR(mailCc), ""]],

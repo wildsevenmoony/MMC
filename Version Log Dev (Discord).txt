@@ -1,5 +1,5 @@
 # **Moony's Magnificent Computers** - Update DD.MM.YYYY
--# Version 0.1.3.11
+-# Version 0.1.3.12
 ## Added
 - Added `MMC: Add Note` and `MMC: Add Messenger Conversation` modules for pre-authored note files and mission-flair chat history on users, computers, placed mobile devices, and mobile profiles
 - Added `MMC: Add Contact` to create explicit mutual Mail address book and Messenger contacts between synced playable units, desktop users, mobile profiles, and placed MMC devices
@@ -10,6 +10,7 @@
 ## Fixed
 - Add Mail modules now queue their configured mail on synced Add User modules, preventing timing/order issues when Eden modules initialize in a different order
 - Pre-authored Messenger conversations are now sorted by their configured date and time instead of Eden module creation order
+- Add Mail profile mirroring no longer creates a duplicate outbox copy when the same profile is both the directly synced target and the resolved sender address
 ## Removed
 - Nothing
 ## Changed
