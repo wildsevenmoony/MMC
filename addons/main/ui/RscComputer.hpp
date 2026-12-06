@@ -107,7 +107,7 @@ class GVAR(RscComputerLine): RscText {
 	colorBackground[] = {0, 0, 0, 0.85};
 };
 
-class GVAR(RscMobileNavList): RscListbox {
+class GVAR(RscMobileNavList): RscListBox {
 	shadow = 0;
 	rowHeight = 0.035;
 	colorBackground[] = {0.02, 0.025, 0.035, 0.94};
@@ -260,7 +260,7 @@ class GVAR(RscComputer) {
 			action = "closeDialog 0";
 		};
 
-		class AppList: RscListbox {
+		class AppList: RscListBox {
 			idc = IDC_MMC_APP_LIST;
 			shadow = 0;
 			x = "safeZoneX + 0.18";
