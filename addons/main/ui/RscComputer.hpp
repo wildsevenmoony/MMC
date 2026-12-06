@@ -3,7 +3,7 @@ class RscStructuredText;
 class RscButton;
 class RscEdit;
 class RscCombo;
-class RscListbox;
+class RscListBox;
 class RscListNBox;
 class RscPicture;
 class RscControlsGroup;
