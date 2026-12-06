@@ -47,6 +47,8 @@ if (_currentApp in ["files", "messages", "notes"] || {(_currentApp select [0, 7]
 	};
 	_display setVariable [QGVAR(mobilePaneSelection), _paneSelection];
 	if (_currentApp isEqualTo "messages") then {
+		_display setVariable [QGVAR(messengerKeepSelection), true];
+		_display setVariable [QGVAR(messengerForceScrollBottom), true];
 		[_display] call FUNC(applyMobileDisplayLayout);
 	};
 	if (_currentApp isEqualTo "files") then {

@@ -1,5 +1,25 @@
 #include "..\..\script_component.hpp"
 
+/*
+ * Author: Moony
+ * Appends an unread mail record to the computer's shared mail array.
+ * For an account's inbox or outbox, use seedMail instead.
+ *
+ * Arguments:
+ * 0: Computer object <OBJECT>
+ * 1: Sender email <STRING>
+ * 2: Recipient email <STRING>
+ * 3: Subject <STRING>
+ * 4: Message body <STRING>
+ * 5: Date and optional time, separated by a space <STRING>
+ * 6: CC addresses <STRING>
+ * 7: Attachment reference <STRING>
+ * 8: Attachment description <STRING>
+ *
+ * Return Value:
+ * Mail added <BOOL>
+ */
+
 params [
 	["_object", objNull, [objNull]],
 	["_from", "unknown@mmc.local", [""]],

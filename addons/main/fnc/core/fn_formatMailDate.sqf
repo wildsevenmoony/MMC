@@ -1,5 +1,16 @@
 #include "..\..\script_component.hpp"
 
+/*
+ * Author: Moony
+ * Formats the in-game date and time for mail, Messenger, and notes.
+ *
+ * Arguments:
+ * None
+ *
+ * Return Value:
+ * Date and time as ["YYYY-MM-DD", "HH:MM"] <ARRAY>
+ */
+
 private _time = date;
 private _pad = {
 	params ["_value"];

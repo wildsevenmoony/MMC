@@ -57,4 +57,3 @@ _display setVariable [QGVAR(activeUser), _user];
 
 [_display] call FUNC(applyTheme);
 [_display] call FUNC(hideLogin);
-["desktop"] call FUNC(renderApp);

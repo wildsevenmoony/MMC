@@ -2,13 +2,20 @@
 
 /*
  * Author: Moony
- * Replays local ACE interactions for registered computers on clients/JIP.
+ * Registers local controls and replays ACE interactions on clients/JIP.
  */
 
 if (!hasInterface) exitWith {};
 
 [] call FUNC(addZeusActions);
 [] call FUNC(addMobileActions);
+
+[
+	"Moony's Magnificent Computers",
+	QGVAR(openLastMobile),
+	["Open Last Mobile Device", "Reopen the last MMC phone or tablet you used from your inventory."],
+	{call FUNC(openLastMobile)}
+] call CBA_fnc_addKeybind;
 
 [] spawn {
 	waitUntil {!isNull player};

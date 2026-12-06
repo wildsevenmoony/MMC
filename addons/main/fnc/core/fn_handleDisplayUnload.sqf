@@ -11,6 +11,7 @@ params [
 ];
 
 if (!isNull _display) then {
+	[_display, true] call FUNC(deviceView);
 	[_display, true, true] call FUNC(clearCustomControls);
 };
 

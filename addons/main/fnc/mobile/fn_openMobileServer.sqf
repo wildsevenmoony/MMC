@@ -22,7 +22,10 @@ if (!isServer || {isNull _player}) exitWith {objNull};
 
 ["Mobile", "Open mobile request on server", createHashMapFromArray [
 	["player", format ["%1:%2:%3", name _player, getPlayerUID _player, typeOf _player]],
-	["deviceInfo", _deviceInfo],
+	["itemClass", _deviceInfo getOrDefault ["itemClass", ""]],
+	["key", _deviceInfo getOrDefault ["key", ""]],
+	["source", _deviceInfo getOrDefault ["source", "personal"]],
+	["hasClientLockCode", (_deviceInfo getOrDefault ["clientLockCode", ""]) isNotEqualTo ""],
 	["openDisplay", _openDisplay]
 ]] call FUNC(debugLog);
 
@@ -412,7 +415,9 @@ if (_openDisplay) then {
 		}],
 		["localProfiles", _localProfiles]
 	]] call FUNC(debugLog);
-	[_device, _deviceData, _orientation, _label, _localProfiles] remoteExecCall [QFUNC(openMobileLocal), _player];
+	// An unowned, picked-up device can have the holder's UID without being a personal device.
+	private _isDeviceOwner = _ownerUid isEqualTo _uid && {_device getVariable [QGVAR(mobileOwnerIsPlayer), false]};
+	[_device, _deviceData, _orientation, _label, _localProfiles, _itemClass, _isDeviceOwner] remoteExecCall [QFUNC(openMobileLocal), _player];
 };
 
 _device

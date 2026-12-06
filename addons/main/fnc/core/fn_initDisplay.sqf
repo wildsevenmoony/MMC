@@ -20,13 +20,16 @@ uiNamespace setVariable [QGVAR(display), _display];
 private _computer = GVAR(activeComputer);
 private _data = _computer getVariable [QGVAR(data), [createHashMap] call FUNC(createDefaultData)];
 private _loginRequired = _data getOrDefault ["loginRequired", true];
-private _isMobileDisplay = (_computer getVariable [QGVAR(isMobileComputer), false]) || {missionNamespace getVariable [QGVAR(openingMobile), false]};
+private _openingMobile = missionNamespace getVariable [QGVAR(openingMobile), false];
+private _isMobileDisplay = _openingMobile || {_computer getVariable [QGVAR(isMobileComputer), false]};
+private _mobileUnlocked = _openingMobile && {_computer getVariable [QGVAR(mobileUnlocked), false]};
 missionNamespace setVariable [QGVAR(openingMobile), false];
 _display setVariable [QGVAR(computer), _computer];
 _display setVariable [QGVAR(data), _data];
 _display setVariable [QGVAR(currentApp), "desktop"];
 _display setVariable [QGVAR(startMenuOpen), false];
 _display setVariable [QGVAR(isMobileDisplay), _isMobileDisplay];
+_display setVariable [QGVAR(mobileUnlocked), _mobileUnlocked];
 private _mobileOrientation = if (_isMobileDisplay) then {
 	_computer getVariable [QGVAR(mobileDefaultOrientation), GVAR(mobileOrientation)]
 } else {
@@ -145,7 +148,7 @@ if (_computer getVariable [QGVAR(booting), false]) exitWith {
 	call _revealMobileDisplay;
 };
 
-if (_isMobileDisplay && {!(_display getVariable [QGVAR(mobileUnlocked), false])}) exitWith {
+if (_isMobileDisplay && {!_mobileUnlocked}) exitWith {
 	private _lockCodeSet = _computer getVariable [QGVAR(mobileLockCodeSet), false];
 	private _lockCodeSource = _computer getVariable [QGVAR(mobileLockCodeSource), ["clientSetting", "profileOrDevice"] select _lockCodeSet];
 	private _lockCode = if (_lockCodeSet) then {
@@ -173,7 +176,6 @@ if (count _activeUser == 0) then {
 	};
 } else {
 	[_display] call FUNC(hideLogin);
-	["desktop"] call FUNC(renderApp);
 };
 
 if (_isMobileDisplay) then {
@@ -186,15 +188,5 @@ if (_isMobileDisplay) then {
 	while {!isNull _display} do {
 		[] call MMC_fnc_updateClock;
 		uiSleep 15;
-	};
-};
-
-if (_isMobileDisplay) then {
-	[_display] spawn {
-		params ["_display"];
-		while {!isNull _display && {_display getVariable [QGVAR(isMobileDisplay), false]}} do {
-			[_display] call MMC_fnc_applyMobileDisplayLayout;
-			uiSleep 0.2;
-		};
 	};
 };

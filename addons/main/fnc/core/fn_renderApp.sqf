@@ -7,15 +7,23 @@
  * Arguments:
  * 0: App id or "select" <STRING>
  * 1: Selection event data <ARRAY, optional>
+ * 2: Preserve restored subview state <BOOL, optional>
  */
 
 params [
 	["_app", "desktop", [""]],
-	["_event", [], [[]]]
+	["_event", [], [[]]],
+	["_restoringView", false, [false]]
 ];
 
 private _display = uiNamespace getVariable [QGVAR(display), displayNull];
 if (isNull _display) exitWith {};
+if (
+	_app isEqualTo "select"
+	&& {!isNull (_event param [0, controlNull, [controlNull]])}
+	&& {_display getVariable [QGVAR(messengerSyncing), false]}
+	&& {(_display getVariable [QGVAR(currentApp), ""]) isEqualTo "messages"}
+) exitWith {};
 
 private _computer = _display getVariable [QGVAR(computer), objNull];
 private _data = if (isNull _computer) then {
@@ -150,22 +158,23 @@ if (count _activeUser == 0) exitWith {
 private _isSelect = _app isEqualTo "select";
 if (_app isEqualTo "select") then {
 	_app = _display getVariable [QGVAR(currentApp), "desktop"];
-	if (_app isEqualTo "messages" && {_display getVariable [QGVAR(messengerSyncing), false]}) exitWith {};
 } else {
 	_display setVariable [QGVAR(currentApp), _app];
-	if (_app isEqualTo "files") then {
-		_display setVariable [QGVAR(filesFolder), ""];
-	};
-	if (_app isEqualTo "mail") then {
-		_display setVariable [QGVAR(mailFolder), "inbox"];
-		_display setVariable [QGVAR(mailMode), "table"];
-		_display setVariable [QGVAR(mobileMailTablePage), 0];
-	};
-	if (_app isEqualTo "messages") then {
-		if (_display getVariable [QGVAR(messengerKeepSelection), false]) then {
-			_display setVariable [QGVAR(messengerKeepSelection), false];
-		} else {
-			_display setVariable [QGVAR(messengerSelectedId), ""];
+	if (!_restoringView) then {
+		if (_app isEqualTo "files") then {
+			_display setVariable [QGVAR(filesFolder), ""];
+		};
+		if (_app isEqualTo "mail") then {
+			_display setVariable [QGVAR(mailFolder), "inbox"];
+			_display setVariable [QGVAR(mailMode), "table"];
+			_display setVariable [QGVAR(mobileMailTablePage), 0];
+		};
+		if (_app isEqualTo "messages") then {
+			if (_display getVariable [QGVAR(messengerKeepSelection), false]) then {
+				_display setVariable [QGVAR(messengerKeepSelection), false];
+			} else {
+				_display setVariable [QGVAR(messengerSelectedId), ""];
+			};
 		};
 	};
 };

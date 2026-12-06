@@ -56,7 +56,10 @@ _device set ["clientLockCode", missionNamespace getVariable [QGVAR(mobileLockCod
 
 ["Mobile", "Requesting mobile open from client", createHashMapFromArray [
 	["player", format ["%1:%2:%3", name player, getPlayerUID player, typeOf player]],
-	["device", _device]
+	["itemClass", _device getOrDefault ["itemClass", ""]],
+	["key", _device getOrDefault ["key", ""]],
+	["source", _device getOrDefault ["source", "personal"]],
+	["hasClientLockCode", (_device getOrDefault ["clientLockCode", ""]) isNotEqualTo ""]
 ]] call FUNC(debugLog);
 [player, _device] remoteExecCall [QFUNC(openMobileServer), 2];
 true

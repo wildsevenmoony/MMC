@@ -10,9 +10,11 @@ Moony's Magnificent Computers, or MMC, is an Arma 3 framework for interactive in
 - Power states with startup, shutdown, login, desktop, and powered-off flows.
 - PC-style screen with desktop background, taskbar, clock/date, start menu, and app buttons.
 - ACE self-interaction mobile computers for players carrying MMC phone/tablet items.
+- Reopen the last carried phone or tablet with the optional **Open Last Mobile Device** keybind under **Controls > Configure Addons > Moony's Magnificent Computers**. The keybind is unassigned by default and still requires you to carry that exact device.
 - MMC Smartphone, Tablet, and Rugged Tablet inventory items for mobile computer access.
 - Placeable MMC phone/tablet objects under Eden Things > MMC Devices, with device user and app attributes.
 - Phone-style mobile lock screen with numeric unlock codes from placed-device attributes, mobile profile modules, Zeus-assigned profiles, or the player's CBA fallback.
+- **Skip PIN on Own Mobile Devices** is enabled by default under MMC's **Mobile Devices** CBA settings. Other players still need the device's configured PIN.
 - Optional hacking flow with an Intrusion Tool item, timed ACE progress, and a word-likeness puzzle for unknown desktop account passwords or mobile lock codes.
 - User accounts with username, password, e-mail address, theme, and closed-system support.
 - Eden mobile profiles for PvP-safe arsenal/personal device setup by synced unit, or by optional advanced selectors such as side, role, UID, faction, item class, or picked-up device source.
@@ -57,7 +59,10 @@ Richer media handling and more polished computer-screen object textures are stil
 - Use `Messenger Username` fields when a contact should appear under a mission-specific callsign or role name instead of the device name, account username, or e-mail prefix.
 - Desktop users use `Messenger Side` in the `Computer: Add User` module. `Auto (Theme)` derives NATO as BLUFOR, CSAT as OPFOR, and AAF as Independent; use `Hidden` to keep a user out of Messenger contact lists. Physical mobile devices can set a `Messenger Side` in their Eden attributes, while mobile profile devices receive their side from the synced unit or from the player opening an arsenal/personal device.
 - New mail and Messenger messages trigger an ACE notification and the MMC mobile notification sound for the relevant device operator/owner. Mail notifications include the subject; Messenger notifications only show the sender. Notification sounds can be disabled in CBA settings.
-- Messenger opens to a home screen with visible contacts, unread counts, latest-message previews, and accent-colored unread contact cards with the unread counter on the right side. Select a contact card or navigator entry to open that chat; use the back arrow in a chat to return home.
+- Closing a mobile device or desktop computer remembers your current screen on that device for the mission. It resumes after the usual unlock or sign-in, with a separate view for each account.
+- The Messenger app button opens the contact overview. Select a contact card or navigator entry to open the chat at its newest message; use the back arrow to return to the overview.
+- The open chat follows new incoming and outgoing messages without interrupting the draft or moving the typing cursor.
+- A Messenger badge counts only unread incoming messages in that conversation. Opening the chat clears its badge without removing any messages.
 - Messenger sends with Enter. Use Shift+Enter for line breaks inside a longer message.
 - `MMC: Add Messenger Conversation` seeds mission-flair chat history for synced users, computers, placed mobile devices, or mobile profiles. If the counterpart e-mail or username matches a real MMC identity, both sides share the seeded conversation history.
 - The mail composer `Files` button opens an attachment picker for the active user's visible text, picture, and audio files. Multiple files can be selected one after another; received attachments are added to the recipient's file browser.

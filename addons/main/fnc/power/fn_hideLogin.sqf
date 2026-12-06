@@ -79,3 +79,4 @@ private _themeConfig = [_display] call FUNC(getThemeConfig);
 
 [_display] call FUNC(refreshStandardApps);
 [_display] call FUNC(refreshAppButtons);
+[_display] call FUNC(deviceView);

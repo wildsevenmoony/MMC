@@ -59,7 +59,7 @@ if (!hasInterface || {isNull player}) exitWith {false};
 			["Mobile", "Opening newly assigned unique mobile device for data initialization", createHashMapFromArray [
 				["baseClass", _baseClass],
 				["uniqueClass", _uniqueClass],
-				["deviceInfo", _deviceInfo]
+				["hasClientLockCode", (_deviceInfo getOrDefault ["clientLockCode", ""]) isNotEqualTo ""]
 			]] call FUNC(debugLog);
 			[player, _deviceInfo, false] remoteExecCall [QFUNC(openMobileServer), 2];
 		};

@@ -18,6 +18,7 @@ class CfgPatches {
 			"CBA_Main",
 			"cba_events",
 			"cba_jr",
+			"cba_keybinding",
 			"cba_settings",
 			"cba_ui",
 			"zen_main",

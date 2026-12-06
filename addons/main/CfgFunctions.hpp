@@ -14,6 +14,7 @@ class CfgFunctions {
 			class createAppBorder {};
 			class createDefaultData {};
 			class debugLog {};
+			class deviceView {};
 			class ensureAutoLoginUser {};
 			class formatMailDate {};
 			class getActiveUser {};
@@ -90,6 +91,7 @@ class CfgFunctions {
 			class getMobileInventoryDevices {};
 			class hasMobileDeviceItem {};
 			class mobileDeviceChildren {};
+			class openLastMobile {};
 			class openMobile {};
 			class openMobileLocal {};
 			class openMobileServer {};

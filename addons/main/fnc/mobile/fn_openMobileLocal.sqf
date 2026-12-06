@@ -10,6 +10,8 @@
  * 2: Default orientation <STRING, default: "horizontal">
  * 3: Device label <STRING, default: "Mobile Device">
  * 4: Matched app profiles <ARRAY, optional>
+ * 5: Inventory item classname <STRING>
+ * 6: Whether the server identified the player as the device owner <BOOL, default: false>
  *
  * Return Value:
  * Opened <BOOL>
@@ -20,10 +22,17 @@ params [
 	["_data", createHashMap, [createHashMap]],
 	["_orientation", "horizontal", [""]],
 	["_label", "Mobile Device", [""]],
-	["_matchedProfiles", [], [[]]]
+	["_matchedProfiles", [], [[]]],
+	["_itemClass", "", [""]],
+	["_isDeviceOwner", false, [false]]
 ];
 
 if (!hasInterface || {isNull _device}) exitWith {false};
+if (_itemClass isEqualTo "") then {
+	_itemClass = _device getVariable [QGVAR(mobileItemClass), ""];
+};
+if (!alive player || {!isNull (uiNamespace getVariable [QGVAR(display), displayNull])}) exitWith {false};
+if !(_itemClass in ((items player) + (assignedItems player))) exitWith {false};
 
 ["Mobile", "Opening mobile display locally", createHashMapFromArray [
 	["device", _device],
@@ -50,7 +59,11 @@ _device setVariable [QGVAR(mobileDeviceLabel), _label];
 _device setVariable [QGVAR(data), _data];
 _device setVariable [QGVAR(poweredOn), true];
 _device setVariable [QGVAR(booting), false];
-_device setVariable [QGVAR(mobileUnlocked), false];
+private _skipPin = _isDeviceOwner && {missionNamespace getVariable [QGVAR(mobileSkipOwnPin), true]};
+_device setVariable [QGVAR(mobileUnlocked), _skipPin];
+if (_skipPin) then {
+	["Mobile", "Skipping PIN for device owner", createHashMapFromArray [["device", _device]]] call FUNC(debugLog);
+};
 [_device] call FUNC(ensureAutoLoginUser);
 
 private _profiles = _matchedProfiles select {_x isEqualType createHashMap};
@@ -74,5 +87,9 @@ if (_profiles isEqualTo []) then {
 
 GVAR(activeComputer) = _device;
 GVAR(openingMobile) = true;
-createDialog QGVAR(RscMobileComputer);
+if !(createDialog QGVAR(RscMobileComputer)) exitWith {
+	GVAR(openingMobile) = false;
+	false
+};
+GVAR(lastMobileItemClass) = _itemClass;
 true

@@ -1,5 +1,19 @@
 #include "..\..\script_component.hpp"
 
+/*
+ * Author: Moony
+ * Appends a legacy device-level message. Use seedMessengerConversation for Messenger history.
+ *
+ * Arguments:
+ * 0: Computer object <OBJECT>
+ * 1: Sender name <STRING>
+ * 2: Message body <STRING>
+ * 3: Date label <STRING>
+ *
+ * Return Value:
+ * Message added <BOOL>
+ */
+
 params [
 	["_object", objNull, [objNull]],
 	["_from", "Unknown", [""]],

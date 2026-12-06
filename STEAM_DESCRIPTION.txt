@@ -14,11 +14,14 @@ Mission makers can turn laptops, PCs, TVs, tablets, phones, or other objects int
 [*]Physical MMC phone/tablet objects placeable in Eden under Things > MMC Devices.
 [*]Unique arsenal mobile items, so stolen or looted phones/tablets can keep their own data.
 [*]Phone-style mobile lock screen with numeric PIN, rotate support, and optional hacking.
+[*]Optional PIN skip for the owner of a carried mobile device, enabled by default.
+[*]Configurable keybind to reopen your last carried phone or tablet.
+[*]Desktop and mobile devices resume the last screen after sign-in or unlock.
 [*]Optional hacking with the MMC Intrusion Tool, timed ACE progress, and a word-likeness puzzle for desktop accounts or mobile lock codes.
 [*]Per-target hacking failure hooks and configurable lockout timers.
 [*]Files app with text files, scripted text-file screens, pictures, and audio files.
 [*]Mail app with inbox, outbox, read state, reply, forward, CC, From identities, address book, notifications, and multi-file attachments.
-[*]Messenger app with side-filtered contacts, unread counts, latest-message previews, notifications, and device-to-device chat history.
+[*]Messenger app with side-filtered contacts, unread badges per conversation, notifications, and chat history that follows new messages without interrupting typing.
 [*]Notes app with multiple note files, optional autosave, save/delete editing, and quick mail handoff.
 [*]Default, NATO, CSAT, and AAF themes, plus custom colors and desktop pictures through MMC: Layout.
 [*]In-world screen textures for supported laptop, PC, and TV objects.

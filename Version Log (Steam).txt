@@ -1,5 +1,5 @@
 [h1][b]Moony's Magnificent Computers[/b] - Update DD.MM.YYYY[/h1]
-Version: 0.1.3.12
+Version: 0.1.5.0
 
 [h2]Added[/h2]
 [list]
@@ -8,6 +8,9 @@ Version: 0.1.3.12
 [*] Mobile device system with smartphone, tablet and rugged tablet items
 [*] Unique mobile device IDs so phones and tablets can keep their data when looted, stolen or dropped
 [*] Mobile lock screen with numeric unlock codes for placed, profile-assigned, Zeus-assigned, inventory and arsenal devices
+[*] Keybind to reopen the last used phone or tablet while still carrying it
+[*] CBA option to skip the PIN on your own mobile device, enabled by default.
+[*] Desktop and mobile devices resume the last screen after signing in or unlocking
 [*] Mobile profiles for player-linked, arsenal-linked and placed-device workflows
 [*] Mobile Messenger with side-filtered contacts and chat history
 [*] Notes app for multiple personal notes per user
@@ -18,6 +21,7 @@ Version: 0.1.3.12
 [*] ACE notifications and notification sound for incoming mail and Messenger messages
 [*] Messenger home screen with latest-message previews and unread counts
 [*] Back button from an open Messenger chat to the Messenger home screen
+[*] Messenger opens conversations at their newest message on desktop and mobile
 [*] Optional CBA-controlled Notes autosave.
 [*] Mail address books with manual entries, save-from-mail, composer insertion, Add User seeding and Zeus seeding.
 [*] CBA settings for side-visible address book contacts, including friendly-side inclusion and civilian filtering.
@@ -38,6 +42,8 @@ Version: 0.1.3.12
 [*] Add Mail modules now queue their configured mail on synced Add User modules, preventing timing/order issues when Eden modules initialize in a different order.
 [*] Pre-authored Messenger conversations are now sorted by their configured date and time instead of Eden module creation order.
 [*] Add Mail profile mirroring no longer creates a duplicate outbox copy when the same profile is both the directly synced target and the resolved sender address.
+[*] Messenger badges no longer recount previously read messages after multiplayer sync.
+[*] Messenger follows new incoming and outgoing messages without taking focus away from the composer.
 [/list]
 
 [h2]Removed[/h2]

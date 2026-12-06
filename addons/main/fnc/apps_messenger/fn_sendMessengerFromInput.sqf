@@ -88,9 +88,7 @@ if (_drafts isEqualType createHashMap) then {
 	_display setVariable [QGVAR(messengerDrafts), _drafts];
 };
 
-_display setVariable [QGVAR(messengerSkipDraftSave), true];
 _display setVariable [QGVAR(messengerForceScrollBottom), true];
-_display setVariable [QGVAR(messengerKeepSelection), true];
 _input ctrlSetText "";
 {
 	if (
@@ -117,10 +115,10 @@ _input ctrlSetText "";
 	["bodyLength", count _body]
 ]] call FUNC(debugLog);
 
-["messages"] call FUNC(renderApp);
-private _newInput = _display getVariable [QGVAR(messengerInputControl), controlNull];
-if (!isNull _newInput) then {
-	ctrlSetFocus _newInput;
+[-1, false, true] call FUNC(renderMessenger);
+private _currentInput = _display getVariable [QGVAR(messengerInputControl), controlNull];
+if (!isNull _currentInput && {ctrlShown _currentInput}) then {
+	ctrlSetFocus _currentInput;
 };
 
 true

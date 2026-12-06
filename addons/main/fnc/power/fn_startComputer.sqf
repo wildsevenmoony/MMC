@@ -104,7 +104,6 @@ _object setVariable [QGVAR(booting), true, true];
 					[_display] call FUNC(showNoUser);
 				} else {
 					[_display] call FUNC(hideLogin);
-					["desktop"] call FUNC(renderApp);
 				};
 			};
 		};

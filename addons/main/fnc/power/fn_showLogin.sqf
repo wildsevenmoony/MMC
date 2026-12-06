@@ -21,7 +21,6 @@ if (!(_data getOrDefault ["loginRequired", true])) exitWith {
 		[_display] call FUNC(showNoUser);
 	} else {
 		[_display] call FUNC(hideLogin);
-		["desktop"] call FUNC(renderApp);
 	};
 };
 

@@ -11,6 +11,7 @@ GVAR(pendingGlobalUsers) = [];
 GVAR(mobileDevices) = createHashMap;
 GVAR(mobileProfiles) = [];
 GVAR(messengerMessages) = [];
+GVAR(messengerReadMessages) = createHashMap;
 GVAR(mobileOrientation) = "horizontal";
 GVAR(mobileUniqueCounters) = createHashMap;
 GVAR(contactRules) = [];
@@ -95,6 +96,15 @@ GVAR(hackingLockoutDuration) = 300;
 	["Mobile Lock Code", "Numeric unlock code used for personal inventory or arsenal mobile devices when no mission mobile profile sets one. Leave empty to let any entry, including no entry, unlock the device."],
 	["Moony's Magnificent Computers", "Mobile Devices"],
 	"",
+	0
+] call CBA_fnc_addSetting;
+
+[
+	QGVAR(mobileSkipOwnPin),
+	"CHECKBOX",
+	["Skip PIN on Own Mobile Devices", "Open your own phone or tablet without entering its PIN. Other players still need the device's PIN."],
+	["Moony's Magnificent Computers", "Mobile Devices"],
+	true,
 	0
 ] call CBA_fnc_addSetting;
 

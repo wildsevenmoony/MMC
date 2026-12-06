@@ -81,7 +81,6 @@ if (count _activeUser == 0) then {
 	};
 } else {
 	[_display] call FUNC(hideLogin);
-	["desktop"] call FUNC(renderApp);
 };
 
 if (_display getVariable [QGVAR(isMobileDisplay), false]) then {
